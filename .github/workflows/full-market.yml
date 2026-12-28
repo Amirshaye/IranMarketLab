@@ -1,0 +1,39 @@
+name: Full-market research (v0.6)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/full-market.yml'
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install research dependencies
+        run: python -m pip install 'numpy>=2,<3' 'zstandard>=0.23,<1'
+      - name: Fetch and verify public snapshot
+        run: |
+          curl --fail --location --retry 2 'https://github.com/ghodsizadeh/tehran-stocks/releases/download/data-latest/tse.sqlite.zst' -o tse.sqlite.zst
+          python archive.py decompress tse.sqlite.zst tse.sqlite --compressed-sha b3dd903c31670ac2d74ab3e4899a7aa67da56868c77115987fbd823a80ba80fd --sqlite-sha 5baf6e5341248bfde6a0e1b6d92fc1c6dd8e54d40602121886096003566d9e16
+      - name: Evaluate equity universe
+        run: |
+          python universe_research.py db tse.sqlite > full-market-report.json
+          python - <<'PY'
+          import json, os
+          d=json.load(open('full-market-report.json'))
+          summary={'data':d['data'],'folds':[{k:f[k] for k in ('year','candidate_count','qualified_count','selected','holdout','fixed_reference','matched_liquidity')} for f in d['folds']],'strict_2026':d['strict_2026'],'status':d['status']}
+          text=json.dumps(summary,indent=2)
+          print(text)
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f: f.write('## Research evidence: no trade approval'+chr(10)*2+chr(96)*3+'json'+chr(10)+text+chr(10)+chr(96)*3+chr(10))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: full-market-report
+          path: full-market-report.json
+          retention-days: 30
