@@ -1,0 +1,38 @@
+{
+  "repository": "https://github.com/alireza-jafari/DeepNet-dataset",
+  "citation": "Alireza Jafari and Saman Haratizadeh, 2022, Predicting the direction of stock price movement using a directed graph attention network",
+  "retrieval_date": "2026-12-28",
+  "normalization": "2017-01-01–2021-06-30, FIRST=first traded price, CLOSE=closing price, OPEN used as source reference previous close (basis not independently verified)",
+  "files": [
+    {
+      "normalized_file": "series0.csv",
+      "source_file": "S_Mobarakeh.Steel.csv",
+      "source_git_blob_sha": "7d277506c302ccd4c269c65e113b3c5dd1d1bb32",
+      "symbol": "فولاد"
+    },
+    {
+      "normalized_file": "series1.csv",
+      "source_file": "S_Mellat.Bank.csv",
+      "source_git_blob_sha": "e6b360582b73ce6f8907bda6eada7534c94bbe2a",
+      "symbol": "وبملت"
+    },
+    {
+      "normalized_file": "series2.csv",
+      "source_file": "S_Saipa.csv",
+      "source_git_blob_sha": "5339f57ab369f1e461db5fe7c41eeb11d915a1a6",
+      "symbol": "خساپا"
+    },
+    {
+      "normalized_file": "series3.csv",
+      "source_file": "S_I..N..C..Ind..csv",
+      "source_git_blob_sha": "d43d58cc1ae66ff431c51621c0dba05a98bb205c",
+      "symbol": "فملی"
+    },
+    {
+      "normalized_file": "series4.csv",
+      "source_file": "Zamyad.csv",
+      "source_git_blob_sha": "e5f40b4b72d5077d5527ea8bd344943c140e9e53",
+      "symbol": "خزامیا"
+    }
+  ]
+}

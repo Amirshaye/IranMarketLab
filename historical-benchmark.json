@@ -1,0 +1,181 @@
+{
+  "method": "Fixed prior-session SMA20/50 predicts next observed session up vs not-up; reset at absolute reference returns >25%; training-majority baseline; chronological holdout",
+  "limitations": [
+    "Archive only, not current live data",
+    "Survivorship and source adjustment uncertainty",
+    "Extreme outcomes evaluated if prior warmup available; 50-session warmup after observed resets excludes subsequent dates",
+    "Accuracy is not profitability; no execution modeled; no claims about LLM predictive performance"
+  ],
+  "symbols": [
+    {
+      "file": "series0.csv",
+      "sha256": "6e475f99fe20cf8e45c6b9483c98eba70dc3da3ccaf053fe19a48190efb0ada3",
+      "valid_rows": 1036,
+      "invalid_rows": 0,
+      "observed_extreme_resets": 0,
+      "first": "2017-01-01",
+      "last": "2021-06-30",
+      "split": "2020-02-20",
+      "training": {
+        "n": 674,
+        "accuracy_pct": 52.07715133531157,
+        "baseline_accuracy_pct": 51.3353115727003,
+        "always_up_accuracy_pct": 51.3353115727003,
+        "balanced_accuracy_pct": 51.50764838573241,
+        "tp": 252,
+        "tn": 99,
+        "fp": 229,
+        "fn": 94
+      },
+      "holdout": {
+        "n": 312,
+        "accuracy_pct": 55.44871794871795,
+        "baseline_accuracy_pct": 52.56410256410256,
+        "always_up_accuracy_pct": 52.56410256410256,
+        "balanced_accuracy_pct": 54.919248516809496,
+        "tp": 107,
+        "tn": 66,
+        "fp": 82,
+        "fn": 57
+      },
+      "baseline_training_majority": "up"
+    },
+    {
+      "file": "series1.csv",
+      "sha256": "08356fc9a5216bfd41b75ee513cbf30e3191bd5ac84680325a395b5772ea2a32",
+      "valid_rows": 897,
+      "invalid_rows": 0,
+      "observed_extreme_resets": 2,
+      "first": "2017-01-24",
+      "last": "2021-06-30",
+      "split": "2020-02-20",
+      "training": {
+        "n": 526,
+        "accuracy_pct": 56.653992395437264,
+        "baseline_accuracy_pct": 53.42205323193917,
+        "always_up_accuracy_pct": 46.57794676806083,
+        "balanced_accuracy_pct": 57.02520153969062,
+        "tp": 153,
+        "tn": 145,
+        "fp": 136,
+        "fn": 92
+      },
+      "holdout": {
+        "n": 270,
+        "accuracy_pct": 57.03703703703704,
+        "baseline_accuracy_pct": 47.77777777777778,
+        "always_up_accuracy_pct": 52.22222222222222,
+        "balanced_accuracy_pct": 56.58914728682171,
+        "tp": 94,
+        "tn": 60,
+        "fp": 69,
+        "fn": 47
+      },
+      "baseline_training_majority": "not_up"
+    },
+    {
+      "file": "series2.csv",
+      "sha256": "554fe3fe91bff361bde5ed7379ab6b528bfe257af22bb9032ad1266b7305e50f",
+      "valid_rows": 942,
+      "invalid_rows": 0,
+      "observed_extreme_resets": 1,
+      "first": "2017-01-02",
+      "last": "2021-06-30",
+      "split": "2020-02-20",
+      "training": {
+        "n": 618,
+        "accuracy_pct": 51.77993527508091,
+        "baseline_accuracy_pct": 51.61812297734628,
+        "always_up_accuracy_pct": 51.61812297734628,
+        "balanced_accuracy_pct": 51.56163177152683,
+        "tp": 186,
+        "tn": 134,
+        "fp": 165,
+        "fn": 133
+      },
+      "holdout": {
+        "n": 224,
+        "accuracy_pct": 46.42857142857143,
+        "baseline_accuracy_pct": 36.607142857142854,
+        "always_up_accuracy_pct": 36.607142857142854,
+        "balanced_accuracy_pct": 43.06080384747509,
+        "tp": 25,
+        "tn": 79,
+        "fp": 63,
+        "fn": 57
+      },
+      "baseline_training_majority": "up"
+    },
+    {
+      "file": "series3.csv",
+      "sha256": "18dc27383064d0a37b1728639bc1739b27ba985d6ef7daf167bff6597b54550e",
+      "valid_rows": 1018,
+      "invalid_rows": 0,
+      "observed_extreme_resets": 0,
+      "first": "2017-01-01",
+      "last": "2021-06-30",
+      "split": "2020-02-20",
+      "training": {
+        "n": 655,
+        "accuracy_pct": 53.282442748091604,
+        "baseline_accuracy_pct": 52.213740458015266,
+        "always_up_accuracy_pct": 52.213740458015266,
+        "balanced_accuracy_pct": 52.36440408796219,
+        "tp": 250,
+        "tn": 99,
+        "fp": 214,
+        "fn": 92
+      },
+      "holdout": {
+        "n": 313,
+        "accuracy_pct": 54.31309904153355,
+        "baseline_accuracy_pct": 53.674121405750796,
+        "always_up_accuracy_pct": 53.674121405750796,
+        "balanced_accuracy_pct": 52.95566502463054,
+        "tp": 120,
+        "tn": 50,
+        "fp": 95,
+        "fn": 48
+      },
+      "baseline_training_majority": "up"
+    },
+    {
+      "file": "series4.csv",
+      "sha256": "db98ab04f895d7ee8f1fb9bbcdd4aec8bbaa7448909ff3f3dae3182fcc294cd4",
+      "valid_rows": 1000,
+      "invalid_rows": 0,
+      "observed_extreme_resets": 0,
+      "first": "2017-01-14",
+      "last": "2021-06-30",
+      "split": "2020-02-20",
+      "training": {
+        "n": 674,
+        "accuracy_pct": 51.3353115727003,
+        "baseline_accuracy_pct": 50.14836795252226,
+        "always_up_accuracy_pct": 49.85163204747774,
+        "balanced_accuracy_pct": 51.34632995209918,
+        "tp": 185,
+        "tn": 161,
+        "fp": 177,
+        "fn": 151
+      },
+      "holdout": {
+        "n": 276,
+        "accuracy_pct": 60.507246376811594,
+        "baseline_accuracy_pct": 55.43478260869565,
+        "always_up_accuracy_pct": 44.56521739130435,
+        "balanced_accuracy_pct": 60.79228439343217,
+        "tp": 78,
+        "tn": 89,
+        "fp": 64,
+        "fn": 45
+      },
+      "baseline_training_majority": "not_up"
+    }
+  ],
+  "pooled_holdout": {
+    "n": 1395,
+    "accuracy_pct": 55.053763440860216,
+    "baseline_accuracy_pct": 49.89247311827957
+  }
+}
