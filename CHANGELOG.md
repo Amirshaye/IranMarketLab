@@ -1,3 +1,10 @@
+# v0.5.0 — capital-constrained research
+
+- Portfolio swing proxy, fixed chronological selection and cost stress.
+- Fail-closed research-only gate; zero qualified candidates in four folds.
+- 57 offline tests, no external AI API or real orders.
+- Paper protocol and explicit evidence gaps documented.
+
 # 0.4.0 (2026-12-28) — Research preview
 - Local walk-forward panel and ensemble with causal feature generation, regime analysis, robust dates, stale/mismatched universe guard.
 - Optional research models: LSTM and TFT-inspired temporal attention tested, XGBoost/LightGBM/CatBoost adapters but dependencies not installed. No claim these are deployed.

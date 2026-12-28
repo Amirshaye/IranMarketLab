@@ -1,12 +1,27 @@
-# IranMarketLab 0.4.0 — Iran equity research / ابزار پژوهش بورس ایران
+# IranMarketLab 0.5.0 — Iran equity research / ابزار پژوهش بورس ایران
 
 Portable, read-only Agent Skill for ChatGPT / Codex, Claude Code, Gemini CLI and compatible agent hosts. **No AI API key, broker credentials, paid LLM endpoint, or automated orders.** The host assistant performs the research roles. Core calculations and JSON inference run on Python 3.10+ standard library; optional local NumPy is required only for training. Public data endpoints and user-authorized browser/export data require legitimate access, not an AI API subscription.
 
 ## Install
 
-Download the release asset `IranMarketLab-Agent-Skill-v0.4.0.zip`, extract the `iran-market-research` folder and install it using your host's supported skill mechanism. For ChatGPT with Skills enabled, use Plugins > Skills > Add > Upload from your computer; otherwise upload the ZIP into the current conversation and ask the host to read SKILL.md. Persistent skills, Python and browser tools depend on host permissions. In coding agents install in the supported project/user skills directory. Ask the host to inspect the scripts and use the workflow before any financial research.
+Download the release asset `IranMarketLab-Agent-Skill-v0.5.0.zip`, extract the `iran-market-research` folder and install it using your host's supported skill mechanism. For ChatGPT with Skills enabled, use Plugins > Skills > Add > Upload from your computer; otherwise upload the ZIP into the current conversation and ask the host to read SKILL.md. Persistent skills, Python and browser tools depend on host permissions. In coding agents install in the supported project/user skills directory. Ask the host to inspect the scripts and use the workflow before any financial research.
 
-## What is new
+## v0.5.0 — Capital and execution research, fail-closed
+
+**RESEARCH_ONLY_NO_TRADE** is the mandatory decision status. The previous direction model is retained for research only, not a buy/sell signal.
+
+New `swing_research.py` evaluates six predefined multi-day rules across four holding periods (24 configurations per fold). Four chronological folds 2023–2026 select using the two preceding years only. At most two positions, initial allocation 20% each, 40% target exposure, prior-day volume based sizing, no leverage. Appreciation can raise marked exposure. Orders are scheduled from prior features; one-price sessions, missing/zero-volume bars, slippage outside range, and reference discontinuities restrict the hypothetical simulation. Unfilled sells remain open; no forced liquidation or assumed guaranteed stop-loss. Explicit strict mode refuses all fills when queue evidence is absent. Hypothetical costs 1%, 1.5%, 2.5% are stress assumptions, not verified market tariffs.
+
+Selection requires at least 20 completed positions, positive net proxy return above a matched passive comparator, max drawdown no worse than -12%, no unresolved reference changes or open positions, and positive stressed results across both prior years. **None qualified in any of four folds.** Fixed trend/pullback diagnostic (10 sessions) on 2026-09-29 to 2026-12-27 had +14.28% marked proxy return at 1.5% hypothetical cost, -3.45% max drawdown, only 6 completed positions. Matched passive +6.65%. These are ex-post research comparisons on already observed data, not independent performance evidence. Strict mode blocked all 104 attempts; zero simulated fills and zero return. Do not select a rule based on these recent results.
+
+```
+python swing_research.py evaluate DATA1.csv DATA2.csv ...
+python swing_research.py gate examples/swing-evaluation-2026.json
+```
+
+See `examples/swing-summary-2026.json` and full `examples/swing-evaluation-2026.json`. Initial capital, allocation, costs, and risk gates are conservative research design assumptions, not personal investment advice. Price/reference breaks are only heuristics, not an actual corporate-action ledger. Cash is uninvested with no assumed interest/inflation adjustment. Partial fills, opening auction, settlement, exact historical price bands and queue depth are not verified; same-day sell proceeds assume usable buying power. Missing/blocked fills can alter performance. This release intentionally does not issue actionable orders even if a diagnostic is positive. Prospective paper trading must be logged before decisions, persist no real order, observe subsequent actual public book/quote timestamps, record unfilled attempts, and independently compare after verified fees. The existing journal tracks direction only; it is not an execution journal. No prospective profitability completed.
+
+## v0.4.0 research capabilities retained
 
 - Walk-forward feature panel with daily breadth, market regime, dispersion, relative performance, trend and microstructure features. Compact native logistic regression, gradient boosted stumps and validation-selected ensemble. Portable JSON model inference (no pickle/LLM API).
 - Optional locally trained XGBoost, LightGBM, CatBoost, LSTM and temporal attention experiment adapters. LSTM and attention tested; the three external booster dependencies were unavailable in this environment. The attention experiment is TFT-inspired, not a complete TFT. These optional models do not replace the frozen deployed model without independent validation.
@@ -50,4 +65,4 @@ python journal.py add forecasts.sqlite SYMBOL YYYY-MM-DD SCORE THRESHOLD MODEL_S
 python journal.py evaluate forecasts.sqlite DATA1.csv DATA2.csv --as-of YYYY-MM-DD
 ```
 
-CSV schema: `date,open,high,low,close,volume,prev_close,last` (ISO Gregorian date); `close` is official final and `last` the actual last trade. `prev_close` is the provider's reference. For execution-consistent OHLC use a separate price series; never confuse adjusted prices with executable values. Read `PROVENANCE.md`, `docs/INPUTS.md`, `skills/iran-market-research/SKILL.md`. For optional training install NumPy from its official registry; extra learners use packages from their official registries, no credentials. All 45 automated tests passed locally.
+CSV schema: `date,open,high,low,close,volume,prev_close,last` (ISO Gregorian date); `close` is official final and `last` the actual last trade. `prev_close` is the provider's reference. For execution-consistent OHLC use a separate price series; never confuse adjusted prices with executable values. Read `PROVENANCE.md`, `docs/INPUTS.md`, `skills/iran-market-research/SKILL.md`. For optional training install NumPy from its official registry; extra learners use packages from their official registries, no credentials. All 57 automated tests passed locally.
