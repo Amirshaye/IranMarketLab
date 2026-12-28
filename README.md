@@ -1,16 +1,56 @@
-# IranMarketLab 0.5.0 — Iran equity research / ابزار پژوهش بورس ایران
+# IranMarketLab v0.6.0
 
-Portable, read-only Agent Skill for ChatGPT / Codex, Claude Code, Gemini CLI and compatible agent hosts. **No AI API key, broker credentials, paid LLM endpoint, or automated orders.** The host assistant performs the research roles. Core calculations and JSON inference run on Python 3.10+ standard library; optional local NumPy is required only for training. Public data endpoints and user-authorized browser/export data require legitimate access, not an AI API subscription.
+تحلیل پژوهشی بورس ایران و فرابورس با اجرای محلی، بدون کلید هوش مصنوعی و بدون دسترسی به حساب کارگزاری.
 
-## Install
+[گزارش فارسی و ریسک‌ها](MARKET-REPORT-0.6.0.md) · [دانلود نسخه و Skill](https://github.com/Amirshaye/IranMarketLab/releases/tag/v0.6.0)
 
-Download the release asset `IranMarketLab-Agent-Skill-v0.5.0.zip`, extract the `iran-market-research` folder and install it using your host's supported skill mechanism. For ChatGPT with Skills enabled, use Plugins > Skills > Add > Upload from your computer; otherwise upload the ZIP into the current conversation and ask the host to read SKILL.md. Persistent skills, Python and browser tools depend on host permissions. In coding agents install in the supported project/user skills directory. Ask the host to inspect the scripts and use the workflow before any financial research.
+**RESEARCH_ONLY_NO_TRADE**. 799 instrument IDs audited through 2026-12-28. Of these, 788 had new observations in the appended seven sessions. Trading is disabled. The dated archive does not establish complete historical membership. Stable profitability has not been shown.
 
-## v0.5.0 — Capital and execution research, fail-closed
+## Install and review
+
+Download IranMarketLab-Agent-Skill-v0.6.0.zip and import its iran-market-research directory into a compatible host. In a chat without skill installation, provide the ZIP to a file-capable host and ask it to read SKILL.md. No AI key or broker credentials are needed. The full project ZIP includes tests and reports. For the installed Skill, replace paths to the Python files with scripts/ and examples/ with references/.
+
+Run the offline report on Python 3.10 or newer, without third-party libraries.
+
+~~~sh
+python review_market.py examples/full-market-report.json
+python review_market.py examples/full-market-report.json --symbol فولاد
+python review_market.py examples/full-market-report.json --symbol 46348559193224090
+~~~
+
+The repository root also contains the new market scripts and flat report copy. With a root checkout the report argument is full-market-report.json. Use the complete versioned project ZIP to run the following tests and examples.
+
+## Reproduce the pinned audit
+
+Use Python 3.12. Download the two archives described in PROVENANCE.md and retain both locally. Data is read without executing any third-party source files. Archive contents and broker data are excluded from the release. Use a new journal filename for every replay. A missing archive, bad hash, duplicate identifier, unverified history boundary or unsupported schema should stop the replay.
+
+~~~sh
+python -m pip install -r requirements-universe.txt
+python -m unittest discover -s tests -v
+python archive.py decompress tse.sqlite.zst tse.sqlite --compressed-sha b3dd903c31670ac2d74ab3e4899a7aa67da56868c77115987fbd823a80ba80fd --sqlite-sha 5baf6e5341248bfde6a0e1b6d92fc1c6dd8e54d40602121886096003566d9e16
+python fresh_market.py tse.sqlite tse-data.zip --out replay.json --journal books.jsonl
+python review_market.py replay.json
+python universe_research.py db tse.sqlite --out base-only.json
+python exit_sensitivity.py tse.sqlite --out exit-sensitivity.json
+~~~
+
+The base-only command ends on Dec 15. The final report requires the dated supplement. The December 16–28 continuation is a short retrospective comparison. The command uses four prior sessions where needed to verify continuity. The local top-of-book journal stores all 799 IDs per market session, including unavailable observations. No scheduler, account login or exchange order is involved.
+
+## Interpretation
+
+The 2016–22 screens selected low_vol with 20-session reviews and core_blend with 240-session reviews. The new sector rule retains the latter's exits. It uses leave-one-out sector strength and restricts weak-market entries. A 15% loss trigger, 20% trailing trigger and 12% portfolio circuit issue requests, which can remain blocked. Sector and instrument metadata are the latest snapshot. The target exposure and position limits refer to initial orders. Weights may drift. Execution uses prior budgets and prior 20-session volume caps. Reported OHLC and displayed liquidity can only veto or limit simulated fills. The session high/low is a retrospective feasibility screen. The daily and book simulations are separate.
+
+The full series uses the reference ratio as a reinvestment proxy. Only a subset of reference changes agree with recorded adjustment pairs. Never treat this as verified dividends, shares received, settlement or inflation-adjusted wealth. The top-of-book proxy uses the first observation within 09:05–09:10 Tehran, maximum age 300 seconds, verified two-sided price bounds, best ask for buys, best bid for sells and participation caps. No queue priority or fill is proven. The strict mode has zero fills. Mean daily excess over core_blend has a 95% paired block interval spanning zero. Supplementary strategy and sizing decisions were made after prior results were observed. Tests on fresh future prices are needed.
+
+## Original Codal reports
+
+The archived notices identify candidate events by symbol and publication date, separately from numeric proof. Optional original documents can be verified with the --terms DIRECTORY option to fresh_market.py. For each reviewed static HTML table, save an identically named JSON mapping next to the HTML with ins_code, tracing, url, effective (first affected trading date in ISO format), kind (dividend or capital), unit (IRR), document_sha256, table, label_column, value_column and labels. Table and column indices are zero-based. Map dividend to the exact DPS row label. For an issue, map bonus_percent and cash_percent, plus subscription when paid rights exist. Values must be per share in IRR or percentage points as indicated. The archive URL and tracing number must correspond to a unique earlier publication. The module verifies the file digest, unambiguous rows and theoretical reference within one rial. It rejects future notices, missing values, duplicate candidates or complex layouts for automated adjustment. The archive_or_document scenario can incorporate matched figures. A file digest alone does not authenticate the publisher. No original terms were numerically confirmed for this run. The code never turns secondary reports into verified income.
+
+## Historical results from v0.5.0 — Capital and execution research, fail-closed
 
 **RESEARCH_ONLY_NO_TRADE** is the mandatory decision status. The previous direction model is retained for research only, not a buy/sell signal.
 
-New `swing_research.py` evaluates six predefined multi-day rules across four holding periods (24 configurations per fold). Four chronological folds 2023–2026 select using the two preceding years only. At most two positions, initial allocation 20% each, 40% target exposure, prior-day volume based sizing, no leverage. Appreciation can raise marked exposure. Orders are scheduled from prior features; one-price sessions, missing/zero-volume bars, slippage outside range, and reference discontinuities restrict the hypothetical simulation. Unfilled sells remain open; no forced liquidation or assumed guaranteed stop-loss. Explicit strict mode refuses all fills when queue evidence is absent. Hypothetical costs 1%, 1.5%, 2.5% are stress assumptions, not verified market tariffs.
+The previous `swing_research.py` evaluates six predefined multi-day rules across four holding periods (24 configurations per fold). Four chronological folds 2023–2026 select using the two preceding years only. At most two positions, initial allocation 20% each, 40% target exposure, prior-day volume based sizing, no leverage. Appreciation can raise marked exposure. Orders are scheduled from prior features; one-price sessions, missing/zero-volume bars, slippage outside range, and reference discontinuities restrict the hypothetical simulation. Unfilled sells remain open; no forced liquidation or assumed guaranteed stop-loss. Explicit strict mode refuses all fills when queue evidence is absent. Hypothetical costs 1%, 1.5%, 2.5% are stress assumptions, not verified market tariffs.
 
 Selection requires at least 20 completed positions, positive net proxy return above a matched passive comparator, max drawdown no worse than -12%, no unresolved reference changes or open positions, and positive stressed results across both prior years. **None qualified in any of four folds.** Fixed trend/pullback diagnostic (10 sessions) on 2026-09-29 to 2026-12-27 had +14.28% marked proxy return at 1.5% hypothetical cost, -3.45% max drawdown, only 6 completed positions. Matched passive +6.65%. These are ex-post research comparisons on already observed data, not independent performance evidence. Strict mode blocked all 104 attempts; zero simulated fills and zero return. Do not select a rule based on these recent results.
 
@@ -30,7 +70,7 @@ See `examples/swing-summary-2026.json` and full `examples/swing-evaluation-2026.
 - Market snapshot screening, volume vs money flow, top-of-book / price limits / base volume diagnostics, evidence registry for FX, commodities, news and policy, local portfolio risk and paper forecast journal. Host uses its authorized web tools for source reading; no implicit automated macro or news NLP feed.
 - Conservative execution research: original strict backtest refuses unknown queue flags. Separate illustrative same-session proxy and cost-aware experiment with validation gate; no strategy approved in this run.
 
-## Verified results (chronological, five selected shares)
+## Earlier five-share results (chronological, five selected shares)
 
 | Evaluation | N | Accuracy | Balanced accuracy |
 |---|---:|---:|---:|

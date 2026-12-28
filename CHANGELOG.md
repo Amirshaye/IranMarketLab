@@ -1,3 +1,10 @@
+# v0.6.0 — 799-ID market audit
+
+- Fixed empty secondary ID handling and primary equity board selection.
+- Added trailing liquidity, independent security runs, industry breadth and relative ranks, preserved exits, cost and capital sensitivity.
+- Appended seven sessions through Dec 28, 2026. Added daily bid/ask replay, Codal tracing and original-document mapping.
+- Strict paper mode remains closed. No credentials or order execution.
+
 # v0.5.0 — capital-constrained research
 
 - Portfolio swing proxy, fixed chronological selection and cost stress.

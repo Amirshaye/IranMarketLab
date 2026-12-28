@@ -1,0 +1,4 @@
+daf4454da5098e307521edbfbab345924c6e7e9e898a706bf6a370066120b497  IranMarketLab-Agent-Skill-v0.6.0.zip
+ee9eb51209f58ac8bf0bf226dac586331df87bde38daac51c1b41ef823b2d7c8  IranMarketLab-v0.6.0.zip
+ca7fe1cbcbfc0022c88b93b3fc691cc1a6b54ffd1dec002f5bfa52e05480c407  MARKET-REPORT-0.6.0.md
+d2a2033be4397e6e6f9ad1bd733b902ba4f045231f5d9dfb2db41506520041b6  full-market-report.json
