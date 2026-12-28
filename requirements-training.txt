@@ -1,0 +1,2 @@
+# Optional training dependencies only. No AI or exchange credentials.
+numpy>=1.24

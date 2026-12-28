@@ -1,6 +1,13 @@
-# IranMarketLab v0.2.0
-- Added TSETMC and Codal read-only API adapters, Codal JSON/XML parsing and static report excerpts.
-- Added optional configured LLM runner with six role briefs and coordinator.
-- Added chronological direction benchmark from five real archived equities.
-- Expanded offline unit testing and CI.
-- Live integration verification remains blocked by network access; no financial statement automation or executable market-wide P&L validation claimed.
+# 0.4.0 (2026-12-28) — Research preview
+- Local walk-forward panel and ensemble with causal feature generation, regime analysis, robust dates, stale/mismatched universe guard.
+- Optional research models: LSTM and TFT-inspired temporal attention tested, XGBoost/LightGBM/CatBoost adapters but dependencies not installed. No claim these are deployed.
+- 313 visible recent Rahavard observations (20 overlaps exactly matched, 293 new) through 2026-12-27; frozen model 69.62% accuracy. Same five symbols, not full universe.
+- Independent TSETMC/Codal source status, authorized browser/export fallback, SQLite archive validation and ingestion, basic static Codal financial table parser. Live Codal not verified.
+- Live market snapshot cross-source smoke test on Dec 28, portfolio and flow diagnostics, local paper journal, cost-aware validation gate (cash selected), no orders.
+- 45 automated tests pass. Direction classification is not profitability; recent proxy after hypothetical cost negative. No executable strategy validated.
+
+# 0.3.0
+- Portable self-contained agent skill, no LLM API; chronological archive test through 2026-09-28.
+
+# 0.2.0
+- Independent connector groundwork and historical benchmark.

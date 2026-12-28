@@ -12,7 +12,7 @@ CODAL="https://search.codal.ir/api/search/v2/q"
 DIGITS=str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩يك","01234567890123456789یک")
 def normalize(x): return str(x or "").translate(DIGITS).replace("\u200c","").strip()
 def request(url, timeout=20):
-    headers={"User-Agent":"IranMarketLab/0.2 (read-only research)","Accept":"application/json, application/xml, text/html"}
+    headers={"User-Agent":"IranMarketLab/0.3 (read-only research)","Accept":"application/json, application/xml, text/html"}
     req=urllib.request.Request(url,headers=headers)
     for i in range(2):
         try:
@@ -43,7 +43,7 @@ def resolve(symbol,get=json_get):
     return codes.pop()
 
 def daily_date(value): return datetime.strptime(str(value),"%Y%m%d").date()
-def fetch_history(code,get=json_get,end=None):
+def fetch_history(code,get=json_get,end=None,official_close=False):
     raw=rows(get(f"{TSE}/ClosingPrice/GetClosingPriceDailyList/{code}/0"),"closingPriceDaily")
     out=[]; rejected=[]
     for r in raw:
@@ -52,9 +52,10 @@ def fetch_history(code,get=json_get,end=None):
             if end and d>end: continue
             o,h,l,c,v=[m.number(r[k],k) for k in ("priceFirst","priceMax","priceMin","pClosing","qTotTran5J")]
             # Closing auction/final price can differ from last traded price. Do not invent bars.
-            if min(o,h,l,c)<=0 or not l<=o<=h or not l<=c<=h or v<=0: raise ValueError("Nontraded or inconsistent OHLC")
+            if min(o,h,l,c)<=0 or not l<=o<=h or (not official_close and not l<=c<=h) or v<=0: raise ValueError("Nontraded or inconsistent OHLC")
             out.append({"date":d.isoformat(),"open":o,"high":h,"low":l,"close":c,"volume":v,
                         "prev_close":m.number(r["priceYesterday"],"priceYesterday") if r.get("priceYesterday") is not None else ""})
+            if official_close: out[-1]["last"]=m.number(r["pDrCotVal"],"pDrCotVal") if r.get("pDrCotVal") is not None else ""
         except (ValueError,TypeError,KeyError) as e: rejected.append({"date":str(r.get("dEven")),"reason":str(e)})
     if len({r["date"] for r in out})!=len(out): raise ValueError("Duplicate daily dates")
     if not out: raise ValueError("No valid traded daily bars")

@@ -1,0 +1,6 @@
+# Optional experiments only. Install in a compatible local Python environment.
+numpy>=1.24
+xgboost
+lightgbm
+catboost
+torch
