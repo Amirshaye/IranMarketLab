@@ -1,3 +1,17 @@
+# IranMarketLab v0.9.1
+
+نسخهٔ پژوهشی بدون API هوش مصنوعی. [گزارش فارسی](MARKET-REPORT-0.9.1.md) و [راهنما](docs/RESEARCH-0.9.1.md).
+
+[دانلود اسکیل](https://github.com/Amirshaye/IranMarketLab/releases/download/v0.9.1/IranMarketLab-Agent-Skill-v0.9.1.zip) · [دانلود پروژه](https://github.com/Amirshaye/IranMarketLab/releases/download/v0.9.1/IranMarketLab-v0.9.1.zip)
+
+```sh
+python -S review090.py examples/market-report-v0.9.1.json --symbol فولاد
+```
+
+وضعیت پژوهشی است. عملکرد آینده و اجرای سفارش تأیید نشده‌اند.
+
+## نسخه‌های پیشین
+
 # IranMarketLab v0.9.0
 
 نسخهٔ پژوهشی بدون API هوش مصنوعی. [گزارش فارسی](MARKET-REPORT-0.9.0.md) و [راهنما](docs/RESEARCH-0.9.0.md).

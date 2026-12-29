@@ -160,7 +160,7 @@ class Position:
 
 def summarize(path):
     r = np.asarray(path,float)
-    if not len(r) or not np.isfinite(r).all():
+    if r.ndim!=1 or not len(r) or not np.isfinite(r).all() or np.any(r<=-1):
         raise ValueError('Invalid return series')
     curve = np.r_[1.,np.cumprod(1+r)]
     draw = curve/np.maximum.accumulate(curve)-1
@@ -271,18 +271,26 @@ def simulate(z,rule,hold,start,end,cost=BASE_COST,strict=False,*,risk=True,
         obs=books.get(str(days[i]),{}).get('quotes',{}).get(z.p.ids[j])
         if obs is None:
             return 'missing_book',0.,0
-        if 'stats' in books.get(str(days[i]),{}):
-            if side not in obs:
-                return obs['status'],0.,0
-            px,qty=obs[side]
-            return '',float(px),int(qty)
-        if obs['status']!='two_sided':
-            return obs['status'],0.,0
-        field='ask' if side=='buy' else 'bid'
-        # Cap by 10% of displayed top-of-book and 0.1% of cumulative volume at observation.
-        # Unknown priority, cancellations and network latency preclude verified fills.
-        return '',float(obs[field]),int(min(obs[field+'_volume']*.10,
-                                            obs['observed_volume']*policy['participation']))
+        try:
+            if 'stats' in books.get(str(days[i]),{}):
+                if side not in obs:
+                    return (obs.get('status') if isinstance(obs.get('status'),str) and obs.get('status') else 'invalid_book'),0.,0
+                px,qty=map(float,obs[side])
+            else:
+                if obs.get('status')!='two_sided':
+                    return (obs.get('status') if isinstance(obs.get('status'),str) and obs.get('status') else 'invalid_book'),0.,0
+                field='ask' if side=='buy' else 'bid'
+                px=float(obs[field])
+                bid,ask=float(obs['bid']),float(obs['ask'])
+                vol,shown=float(obs['observed_volume']),float(obs[field+'_volume'])
+                if not all(map(math.isfinite,(bid,ask,vol,shown))) or not (0<bid<ask and vol>0 and shown>0):
+                    return 'invalid_book',0.,0
+                qty=min(shown*.10,vol*policy['participation'])
+            if not (math.isfinite(px) and math.isfinite(qty) and px>0 and qty>=0):
+                return 'invalid_book',0.,0
+            return '',px,int(qty)
+        except (ValueError,TypeError,KeyError,OverflowError,AttributeError):
+            return 'invalid_book',0.,0
 
     for t in ix:
         i = int(t)

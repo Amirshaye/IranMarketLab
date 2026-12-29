@@ -37,3 +37,5 @@ The five-stock direction model and its tests are historical diagnostics. Do not 
 Use review090.py only with a validated market-report-v0.9.1.json. Read status, calibration, current timestamp, missing fields, matched stress and independent-execution limitations. All outputs remain research-only. The older 0.8 snapshot is a separate historical report. Do not invent a probability, price target, fundamentals or live signal. Distinguish unusual flow patterns from actual beneficial ownership; never claim manipulation from these patterns. No external model credentials. 
 
 Use python scripts/review090.py references/market-report-v0.9.1.json --symbol NAME_OR_ID for the validated research release.
+
+Use python scripts/review090.py references/market-report-v0.9.1.json --symbol NAME_OR_ID for the validated research release.

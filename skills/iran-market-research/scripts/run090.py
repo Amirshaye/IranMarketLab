@@ -28,8 +28,14 @@ REVISION='72d25de83ffbfe03ce97fce60f93071b1a3a015f'
 DAY='2026-12-29'
 EXPECTED='2026-12-29T15:50:46+03:30'
 
+def legacy_report_path():
+    root=Path(__file__).resolve().parent
+    for p in (root/'examples/market-report-v0.8.0.json',root.parent/'references/market-report-v0.8.0.json'):
+        if p.is_file():return p
+    raise FileNotFoundError('The verified 0.8 reference report is missing')
+
 def collect(args):
-    legacy_report=load_report(Path(__file__).parent/'examples/market-report-v0.8.0.json')
+    legacy_report=load_report(legacy_report_path())
     raw,timestamp,revision=tape(args.latest)
     if revision!=REVISION or timestamp!=EXPECTED: raise ValueError('Unexpected public snapshot')
     p,rates,books,details=build(args.sqlite,args.prior,args.morning,args.workers,refresh=True)
@@ -65,9 +71,9 @@ def choose(old,lim,x,pred):
     return Profile(**chosen['profile']),trials
 
 def mc100(path):
-    # 10 independently seeded batches; each path is 240 sessions with circular 20-day blocks.
+    # 10 batches from one reproducible RNG stream; each path is 240 sessions with circular 20-day blocks.
     r=np.asarray(path,float);rng=np.random.default_rng(909)
-    if len(r)<20 or np.any(~np.isfinite(r)) or np.min(r)<=-1:raise ValueError('Bad path')
+    if r.ndim!=1 or len(r)<20 or np.any(~np.isfinite(r)) or np.min(r)<=-1:raise ValueError('Bad path')
     ret=[];dd=[]
     for i in range(10):
         starts=rng.integers(len(r),size=(10000,12))
@@ -128,15 +134,17 @@ def main(args):
         paired_positive=comparator['paired']['interval95_bp'][0]>0,
         book_positive=res['v090']['stress']['two_snapshots']['closed_pnl_irr']>0,
         independent_forward=False,original_action_complete=actions['monetary_documents']==actions['events'])
-    summary=dict(version='0.9.0',status=STATUS,snapshot=z.p.stats['final_snapshot'],sessions=res['v090']['continuous']['sessions'],
+    summary=dict(version='0.9.1',status=STATUS,snapshot=z.p.stats['final_snapshot'],sessions=res['v090']['continuous']['sessions'],
         profile=asdict(profile),comparison=summaries,checks=gates,selected_for_use='v080',promoted=False,
         historical_holdout_reused=True,coverage={k:dict(Counter(r[k]['status'] for r in rows)) for k in res},
         original_actions=action_summary)
-    report=dict(summary,per_security=rows,paths={k:a['path'] for k,a in res.items()},
+    report=dict(summary,dates=z.p.days[z.p.days>='2023-01-01'].tolist(),per_security=rows,paths={k:a['path'] for k,a in res.items()},
         details=res,selection=trials,calibration=cal,source_sha256=digest(args.latest),
         fundamentals=fstats,paired=comparator,policy=CORE,live_execution_enabled=False)
+    from review090 import check
+    check(json.loads(json.dumps(report,ensure_ascii=False,allow_nan=False)))
     args.output.mkdir(parents=True,exist_ok=True)
-    for name,value in [('summary.json',summary),('market-report-v0.9.0.json',report),('action-audit-v0.9.0.json',actions)]:
+    for name,value in [('summary.json',summary),('market-report-v0.9.1.json',report),('action-audit-v0.9.1.json',actions)]:
         (args.output/name).write_text(json.dumps(value,ensure_ascii=False,allow_nan=False,indent=2),encoding='utf-8')
     print(json.dumps(summary,ensure_ascii=False))
 

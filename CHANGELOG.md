@@ -1,3 +1,7 @@
+# v0.9.1
+
+- Bugfix-only: report integrity, packaged reference resolution, malformed order book inputs, chronology and simulation guards. Previous risk controls retained. See MARKET-REPORT-0.9.1.md.
+
 # v0.9.0
 
 - Multi-horizon chronological calibration, entry-only routing, matched risk comparison, 100000 paths per strategy and a complete 799-ID audit. Research only. See MARKET-REPORT-0.9.0.md.

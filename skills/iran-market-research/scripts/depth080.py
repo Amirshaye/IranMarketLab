@@ -28,13 +28,13 @@ def depth(row,hi,lo):
 
 
 def executable(before,after,side):
-    if before.get('status')!='two_sided' or after.get('status')!='two_sided':
+    if side not in ('buy','sell') or before.get('status')!='two_sided' or after.get('status')!='two_sided':
         return None
     sign=1 if side=='buy' else -1
     field='ask' if sign==1 else 'bid'
     dt=clock(after['time'])-clock(before['time'])
     delta=after['observed_volume']-before['observed_volume']
-    if not (30<=dt<=600 and delta>0 and after['last_trade']>before['time']
+    if not (30<=dt<=600 and delta>0 and before['time']<after['last_trade']<=after['time']
             and before['lower']<=after['last']<=before['upper']):
         return None
     limit=before[field]
