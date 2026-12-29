@@ -68,3 +68,13 @@ class RepairTests(unittest.TestCase):
         self.assertEqual(r['loss_share'],1)
         self.assertEqual(r['dd_beyond_10_share'],1)
         self.assertEqual(fixed_terminal([0.]*60,0.)['loss_share'],0)
+
+    def test_history_cannot_override_stress_freeze(self):
+        from run096 import continuity
+        model=make_dataclass('Model',['order','factor'])
+        ids=np.arange(3)
+        z=model(dict(industry=[ids]*3),np.ones((3,3)))
+        z.factor[0,0]=1.2
+        g=SimpleNamespace(ctx=SimpleNamespace(stress=[0,1,0]),base=SimpleNamespace(regime=[1,0,-1]))
+        out=continuity(z,3,5,g).order['industry']
+        self.assertEqual([int(x[0]) for x in out],[1,0,0])

@@ -78,13 +78,16 @@ def confirmation(model,guard,span):
         prev={int(j):r for r,j in enumerate(ids[:20])}
     return replace(model,order={**model.order,'industry':ranks})
 
-def continuity(model,window,penalty):
+def continuity(model,window,penalty,guard=None):
     # Filing availability is uncertain. Only use historical observed reference gaps.
     events=(np.abs(model.factor-1)>1e-8).astype(int)
     sums=np.cumsum(events,axis=0)
     sums[window:]-=sums[:-window].copy()
     ranks=[]
     for i,ids in enumerate(model.order['industry']):
+        if guard is not None and (guard.ctx.stress[i] or guard.base.regime[i]<0):
+            ranks.append(ids)
+            continue
         score=np.arange(len(ids))+penalty*(sums[i,ids]>0)
         ranks.append(ids[np.argsort(score,kind='stable')])
     return replace(model,order={**model.order,'industry':ranks})
@@ -152,13 +155,20 @@ def run(folder,dest,late=False):
                 models[f's{span}f{fraction}']=(current,Capacity(guard,fraction))
     for span in (2,4,8):
         models['confirm'+str(span)]=(confirmation(model,guard,span),guard)
+    conservative,_,_=select(models)
     for window in (60,120,240):
         for penalty in (2,5):
             for source in ('baseline','s4f0'):
                 base_m,base_g=models[source]
-                models[f'{source}_gap{window}_{penalty}']=(continuity(base_m,window,penalty),base_g)
+                models[f'{source}_gap{window}_{penalty}']=(continuity(base_m,window,penalty,guard),base_g)
     label,scores,trials=select(models)
     print('TRAIN096',label,scores,flush=True)
+    safe_m,safe_g=models[conservative]
+    safe_result,safe_trace=evaluate_all(safe_m,safe_g,depth)
+    safe=view(safe_result)
+    safe_rows=screening(safe_m)
+    per_security(safe_m,safe_rows,'industry',240,core=True,overlay=safe_g)
+    if len({r['ins_code'] for r in safe_rows})!=799:raise ValueError('Coverage')
     m,g=models[label]
     result,trace=evaluate_all(m,g,depth)
     if result['mc']['paths']!=100000 or result['stress']['strict']['entries']!=0:raise ValueError('Invalid replay')
@@ -166,11 +176,11 @@ def run(folder,dest,late=False):
     paired=differences(ref_trace,trace)
     stairs={};changes={};stress_mc={};fixed={}
     for name,(mo,go) in [('baseline',(model,guard)),('signal_only',(alt,guard)),('tail_only',(model,Basket(guard,ret))),
-                         ('full',(alt,Basket(guard,ret))),('candidate',(m,g))]:
+                         ('full',(alt,Basket(guard,ret))),('conservative',(safe_m,safe_g)),('candidate',(m,g))]:
         stairs[name],t=stress(mo,go)
-        expected=candidate if name=='candidate' else prior[name]
+        expected=candidate if name=='candidate' else safe if name=='conservative' else prior[name]
         if metrics(t)!=expected['combined']:raise ValueError('Stress mismatch '+name)
-        if name in ('candidate','baseline','full'):
+        if name in ('candidate','baseline','full','conservative'):
             stress_mc[name]=mc100(t['path'])
             raw=evaluate(mo,go,trace=True,basis='matched',cost=.025,lag=1)
             if raw['path'][:-1]!=t['path'][:-1]:raise ValueError('Terminal leakage')
@@ -189,11 +199,14 @@ def run(folder,dest,late=False):
                  paired_positive=paired['paired']['interval95_bp'][0]>0,independent_forward=False)
     for key in ('loss_share','dd_beyond_10_share'):
         gates['stress_'+key]=stress_mc['candidate'][key]<=stress_mc['baseline'][key]
-    summary=dict(fixed_terminal=fixed,stress_mc=stress_mc,version='0.9.6-rc3',decision='ABSTAIN',promoted=False,snapshot=snap,selected=label,
+    gates['fixed_loss']=fixed['candidate']['loss_share']<=fixed['baseline']['loss_share']
+    gates['fixed_drawdown']=fixed['candidate']['dd_beyond_10_share']<=fixed['baseline']['dd_beyond_10_share']
+    summary=dict(conservative=safe,conservative_label=conservative,conservative_paired=differences(ref_trace,safe_trace),
+        fixed_terminal=fixed,stress_mc=stress_mc,version='0.9.6-rc4',decision='ABSTAIN',promoted=False,snapshot=snap,selected=label,
         training_scores=scores,checks=gates,baseline=baseline,candidate=candidate,paired=paired,
         stress_steps=stairs,attribution=changes,coverage=len(rows))
     dest.mkdir(exist_ok=True,parents=True)
-    for name,obj in [('summary',summary),('audit',dict(summary,per_security=rows,details=result,training=trials))]:
+    for name,obj in [('summary',summary),('audit',dict(summary,conservative_rows=safe_rows,per_security=rows,details=result,training=trials))]:
         (dest/(name+'.json')).write_text(json.dumps(obj,ensure_ascii=False,allow_nan=False,indent=2),encoding='utf-8')
     print('STRESS096 '+json.dumps(stress_mc))
     print('RESULT096 '+json.dumps(summary,ensure_ascii=False,allow_nan=False))
