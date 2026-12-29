@@ -1,7 +1,7 @@
 name: IranMarketLab 0.9.2 controlled diagnosis
 on:
   push:
-    branches: ['fix/v0.9.2']
+    branches: ['diagnostic/v0.9.2']
 permissions:
   contents: read
 jobs:

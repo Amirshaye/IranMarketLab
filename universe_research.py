@@ -27,6 +27,15 @@ CORE_GRID = ('low_vol','core_quality','core_blend')
 CORE_HOLDS = (80,160,240)
 
 
+def stable_log_ratio(ratio):
+    """Use one binary64 scalar log path. SIMD ulps can flip rolling sums around zero."""
+    a=np.asarray(ratio,dtype=np.float64)
+    ok=np.isfinite(a)&(a>0)
+    out=np.full(a.shape,np.nan,dtype=np.float64)
+    out[ok]=np.fromiter(map(math.log,a[ok]),dtype=np.float64,count=int(ok.sum()))
+    return out
+
+
 def rolling_sum(x,w):
     x = np.asarray(x)
     if w<1:
@@ -70,7 +79,7 @@ def prepare(p):
     # First listing reference prices or exceptional re-openings are not momentum signals.
     ratio = np.where(trade,c/ref,1.)
     shock = (ratio>1.30)|(ratio<.70)|(factor>10)|(factor<.5)
-    r = np.clip(np.log(ratio),-.12,.12)
+    r = np.clip(stable_log_ratio(ratio),-.12,.12)
     r[shock] = 0.
     observed = rolling_sum(trade,60)
     adv = rolling_sum(np.where(trade,v,0.),20)/20.

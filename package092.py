@@ -9,7 +9,7 @@ results=root/'results'
 report=results/'market-report-v0.9.2.json'
 r=json.loads(report.read_text(encoding='utf-8'))
 review(report)
-assert r['snapshot']['revision']=='5a9564fd19492bb62ce25023cdddfc7cbaefe9bf'
+assert r['snapshot']['revision']=='40597294d9d5fff6e3d7ed16176583710ae8706d'
 assert r['sessions']>=896 and r['historical_holdout_reused'] is True
 assert len(r['calibration'])==20 and all(x['train_last']<x['calibration_last']<x['test_first'] for x in r['calibration'])
 assert len(r['selection'])==12
@@ -43,21 +43,26 @@ lines+=['','## محدودیت‌ها','',
   'نتیجهٔ روش فعلی پژوهشی باقی می‌ماند. نسخهٔ ۰٫۹ به‌صورت خودکار جایگزین ۰٫۸ نمی‌شود. هیچ معاملهٔ واقعی یا سودآوری آینده تأیید نشده است.',
   '', '## آزمون‌های انتخاب مدل','']
 for k,v in r['checks'].items():lines.append('- '+k+' — '+('موفق' if v else 'تأیید نشد'))
-lines+=['','[منبع دادهٔ عمومی](https://github.com/alitamizi/tse-data/tree/5a9564fd19492bb62ce25023cdddfc7cbaefe9bf)','[راهنمای اجرا](docs/RESEARCH-0.9.2.md)','']
+lines+=['','[منبع دادهٔ عمومی](https://github.com/alitamizi/tse-data/tree/40597294d9d5fff6e3d7ed16176583710ae8706d)','[راهنمای اجرا](docs/RESEARCH-0.9.2.md)','']
 prior=json.loads((root/'examples/market-report-v0.9.1.json').read_text(encoding='utf-8'))
 lines+=['## ممیزی باگ و مقایسهٔ واپسگرایی','',
         'نسخهٔ جدید از نمونهٔ عمومی جدیدتر همان روز استفاده می‌کند. آزمون کنترل‌شده با نمونهٔ قبلی جداگانه انجام می‌شود.',
         '| معیار | ۰٫۹٫۱ | ۰٫۹٫۲ |','|---|---:|---:|']
 for label,case,key in [('بازده پایه','base','return'),('افت پایه','base','drawdown'),('بازده فشار ترکیبی','combined','return'),('افت فشار ترکیبی','combined','drawdown'),('بازده دفتر سفارش','strict_book','return')]:
     lines.append('| '+label+' | '+pct(prior['comparison']['v090'][case][key])+' | '+pct(r['comparison']['v090'][case][key])+' |')
+lines+=['','## علت اختلاف و آزمون تکرارپذیری','',
+        'روی دادهٔ ثابت، اجرای برداری لگاریتم و اجرای اسکالر به بازده‌های متفاوت ۱۳۸٫۹۰٪ و ۱۲۵٫۱۱٪ رسیدند. دادهٔ بازار و ترتیب اولیه یکسان بود. اختلاف از جمع بازده‌های لگاریتمی ۵، ۲۰ و ۶۰ جلسه‌ای و علامت بازده در پهنای بازار به آموزش و رتبه‌بندی رسید.',
+        'نسخهٔ جدید لگاریتم نسبت قیمت را در مسیر ثابت math.log محاسبه می‌کند. آزمون انتشار تطابق دو اجرای مستقل، مسیرهای روزانه، گزارش ۷۹۹ شناسه، کنترل‌های ریسک و نتایج مونت‌کارلو را بررسی می‌کند. جزئیات در repro-diagnostic-v0.9.2.json است.',
+        'آخرین دریافت موفق منبع ساعت ۱۹:۲۰ تهران بود. تلاش بعدی منبع با خطای ۵۰۰ مواجه شد. ۶۸ شناسه فاقد معاملهٔ همان روزند. هیچ قیمت جایگزینی به عنوان معاملهٔ تازه ثبت نشده است.',
+        'نتیجهٔ محقق‌شده با احتساب فروش‌های جزئی در شبیه‌سازی دفتر سفارش به ریال برابر است با '+str(r['comparison']['v090']['strict_book']['realized_including_partial_irr'])+'.']
 lines+=['','## دسترسی مستقیم کدال','',*['- '+a['symbol']+': '+a['status']+' '+a.get('error','') for a in probe['attempts']], 'آزمون آینده‌نگر هنوز نتیجه ندارد؛ ثبت محلی نباید به‌عنوان سود قطعی یا اجرای واقعی تلقی شود.','']
 lines+=['','[جزئیات رفع خطاها](docs/BUG-AUDIT-0.9.2.md)','']
 md='\n'.join(lines)
 (root/'MARKET-REPORT-0.9.2.md').write_text(md,encoding='utf-8')
-for name in ('market-report-v0.9.2.json','action-audit-v0.9.2.json','codal-probe-v0.9.2.json','summary.json'):
+for name in ('market-report-v0.9.2.json','action-audit-v0.9.2.json','codal-probe-v0.9.2.json','repro-diagnostic-v0.9.2.json','summary.json'):
     shutil.copy(results/name,root/'examples'/('summary-v0.9.2.json' if name=='summary.json' else name))
 skill=root/'skills/iran-market-research'
-for name in ('review090.py','strategy090.py','run090.py','run092.py','snapshot080.py','universe_research.py','depth080.py','forward092.py','codal_probe092.py'):
+for name in ('review090.py','strategy090.py','run090.py','run092.py','snapshot080.py','universe_research.py','depth080.py','forward092.py','codal_probe092.py','ensemble070.py'):
     shutil.copy(root/name,skill/'scripts'/name)
 for f in [root/'MARKET-REPORT-0.9.2.md',root/'docs/RESEARCH-0.9.2.md',root/'docs/BUG-AUDIT-0.9.2.md',root/'examples/market-report-v0.9.2.json',
           root/'examples/snapshot-audit-v0.9.0.json',root/'examples/bootstrap-prior-v0.9.0.json']:
@@ -90,7 +95,7 @@ for name,prefix,files,base in [('IranMarketLab-v0.9.2.zip','IranMarketLab',track
         for f in sorted(set(files)):
             if f.is_file() and f.suffix not in ('.zip','.pyc','.sqlite','.zst') and not any(k in f.parts for k in ('.github','.git','__pycache__')):
                 z.write(f,str(Path(prefix)/f.relative_to(base)))
-for f in [report,results/'action-audit-v0.9.2.json',root/'MARKET-REPORT-0.9.2.md',root/'docs/BUG-AUDIT-0.9.2.md',root/'examples/snapshot-audit-v0.9.0.json',results/'codal-probe-v0.9.2.json']:
+for f in [report,results/'action-audit-v0.9.2.json',root/'MARKET-REPORT-0.9.2.md',root/'docs/BUG-AUDIT-0.9.2.md',root/'examples/snapshot-audit-v0.9.0.json',results/'codal-probe-v0.9.2.json',results/'repro-diagnostic-v0.9.2.json']:
     shutil.copy(f,dest/f.name)
 (dest/'SHA256SUMS-v0.9.2.txt').write_text(''.join(hashlib.sha256(f.read_bytes()).hexdigest()+'  '+f.name+'\n' for f in sorted(dest.iterdir())),encoding='utf-8')
 print(md)

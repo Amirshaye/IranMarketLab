@@ -29,3 +29,14 @@ class Audit092(unittest.TestCase):
             self.assertGreater(freeze(r,db,now=stamp+timedelta(minutes=1))['count'],0)
             import sqlite3
             with self.assertRaises(sqlite3.IntegrityError):freeze(r,db,now=stamp+timedelta(minutes=2))
+
+    def test_log_returns_independent_of_numpy_vector_log(self):
+        import numpy as np,math
+        from universe_research import stable_log_ratio,rolling_sum
+        from unittest.mock import patch
+        a=np.array([[101/100,100/101],[100/101,101/100],[1.,np.nan]])
+        with patch.object(np,'log',side_effect=AssertionError('vector log called')):
+            got=stable_log_ratio(a)
+        ref=np.array([[math.log(x) for x in row] for row in a])
+        np.testing.assert_array_equal(got,ref)
+        np.testing.assert_array_equal(rolling_sum(got,2)>0,rolling_sum(ref,2)>0)

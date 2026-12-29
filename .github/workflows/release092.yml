@@ -1,0 +1,140 @@
+name: IranMarketLab 0.9.2 release verification
+on:
+  push:
+    branches: ['fix/v0.9.2']
+    paths: ['.github/workflows/release092.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [fixed, latest, repeat]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      PYTHONHASHSEED: '0'
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-080.txt
+      - run: python -m unittest discover -s tests -v
+      - name: Fetch pinned public data
+        run: |
+          mkdir -p inputs/statements/1612323
+          curl -fL --retry 2 https://github.com/ghodsizadeh/tehran-stocks/releases/download/data-latest/tse.sqlite.zst -o inputs/tse.sqlite.zst
+          python archive.py decompress inputs/tse.sqlite.zst inputs/tse.sqlite --compressed-sha b3dd903c31670ac2d74ab3e4899a7aa67da56868c77115987fbd823a80ba80fd --sqlite-sha 5baf6e5341248bfde6a0e1b6d92fc1c6dd8e54d40602121886096003566d9e16
+          curl -fL --retry 2 https://codeload.github.com/alitamizi/tse-data/zip/ad17aa69af3cc2abddda27c4c3fc9cc678b8d97b -o inputs/prior.zip
+          curl -fL --retry 2 https://codeload.github.com/alitamizi/tse-data/zip/5078a46e6ccfa9e32e85ad2aece88bdace2e573f -o inputs/morning.zip
+          curl -fL --retry 2 https://codeload.github.com/alitamizi/tse-data/zip/40597294d9d5fff6e3d7ed16176583710ae8706d -o inputs/latest.zip
+          curl -fL --retry 2 https://codeload.github.com/alitamizi/tse-data/zip/72d25de83ffbfe03ce97fce60f93071b1a3a015f -o inputs/baseline.zip
+          curl -fL --retry 2 https://raw.githubusercontent.com/naser0931/codal-dashboard/763c14f74dfb26d6b420a9d20788adb76c1ae37e/database/codal_core_v2.db -o inputs/core.db
+          curl -fL --retry 2 https://raw.githubusercontent.com/sepehr071/codal-mcp/ace3e81db645b3ca003cfa4aa7838d579e6ec065/tests/fixtures/decision_1612323.html -o inputs/statements/1612323/1612323.html
+          curl -fL --retry 2 https://raw.githubusercontent.com/sepehr071/codal-mcp/ace3e81db645b3ca003cfa4aa7838d579e6ec065/tests/fixtures/decision_1612323_sheet0.html -o inputs/statements/1612323/1612323_sheet0.html
+      - name: Refit after numerical fix
+        run: |
+          mode=${{ matrix.mode }}
+          lscpu | head -25
+          mkdir -p results
+          if [[ "$mode" == fixed ]]; then
+            python diagnose092.py . results/old.json
+          else
+            if [[ "$mode" == repeat ]]; then export NPY_DISABLE_CPU_FEATURES=AVX512F,AVX512CD,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL,AVX2,FMA3; fi
+            python run092.py inputs/tse.sqlite inputs/prior.zip inputs/morning.zip inputs/latest.zip inputs/core.db results --filings inputs/statements --workers 3
+            if [[ "$mode" == latest ]]; then python codal_probe092.py results/market-report-v0.9.2.json results/codal-probe-v0.9.2.json; fi
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fixed-${{ matrix.mode }}
+          path: results/
+          if-no-files-found: error
+  validate:
+    needs: replay
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-080.txt
+      - run: python -m unittest discover -s tests -v
+      - name: Confirm experiment provenance and verify both full reports
+        run: |
+          test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/52568598415 --jq .head_sha)" = 05b2408dffcc415021a3ccf1e262ec619e9a5a9e
+          test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/52568598415 --jq .conclusion)" = success
+          gh run download "$GITHUB_RUN_ID" -n fixed-latest -D results
+          gh run download "$GITHUB_RUN_ID" -n fixed-repeat -D repeat
+          gh run download "$GITHUB_RUN_ID" -n fixed-fixed -D fixed
+          gh run download 52568598415 -n experiment-portable -D portable
+          gh run download 52568598415 -n experiment-native -D native
+          gh run download 52568598415 -n experiment-scalar -D scalar
+          python compare092.py
+          python package092.py
+          python -S review090.py results/market-report-v0.9.2.json --symbol فولاد >/dev/null
+          unzip -q release092/IranMarketLab-Agent-Skill-v0.9.2.zip -d /tmp/skill092
+          python -S /tmp/skill092/iran-market-research/scripts/review090.py /tmp/skill092/iran-market-research/references/market-report-v0.9.2.json --symbol فولاد >/dev/null
+          cd release092
+          sha256sum -c SHA256SUMS-v0.9.2.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: validated-092
+          path: release092/
+          if-no-files-found: error
+  windows:
+    env:
+      PYTHONUTF8: '1'
+    needs: validate
+    runs-on: windows-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: validated-092
+          path: release092
+      - shell: pwsh
+        run: |
+          Expand-Archive -LiteralPath release092/IranMarketLab-Agent-Skill-v0.9.2.zip -DestinationPath skill092
+          python -S skill092/iran-market-research/scripts/review090.py skill092/iran-market-research/references/market-report-v0.9.2.json --symbol فولاد
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+  publish:
+    needs: [validate, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: validated-092
+          path: release092
+      - run: |
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = 3b8741dbe0c5ab1a93108eced19e29053d0a043d
+          if gh release view v0.9.2 >/dev/null 2>&1; then exit 1; fi
+          (cd release092 && sha256sum -c SHA256SUMS-v0.9.2.txt)
+          unzip -q release092/IranMarketLab-v0.9.2.zip -d /tmp/project092
+          proj=/tmp/project092/IranMarketLab
+          cp "$proj/README.md" "$proj/CHANGELOG.md" "$proj/MARKET-REPORT-0.9.2.md" .
+          cp "$proj/examples/"*v0.9.2.json examples/
+          cp -a "$proj/skills/iran-market-research/." skills/iran-market-research/
+          python3 -S review090.py examples/market-report-v0.9.2.json --symbol فولاد >/dev/null
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md CHANGELOG.md MARKET-REPORT-0.9.2.md examples/*v0.9.2.json skills/iran-market-research
+          git commit -m "Publish validated 0.9.2 research and bugfix evidence"
+          git push origin HEAD:main
+          gh release create v0.9.2 release092/* --target "$(git rev-parse HEAD)" --title "IranMarketLab v0.9.2 - reliability" --notes-file MARKET-REPORT-0.9.2.md --latest
