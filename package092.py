@@ -52,7 +52,7 @@ for label,case,key in [('بازده پایه','base','return'),('افت پایه
     lines.append('| '+label+' | '+pct(prior['comparison']['v090'][case][key])+' | '+pct(r['comparison']['v090'][case][key])+' |')
 lines+=['','## علت اختلاف و آزمون تکرارپذیری','',
         'روی دادهٔ ثابت، اجرای برداری لگاریتم و اجرای اسکالر به بازده‌های متفاوت ۱۳۸٫۹۰٪ و ۱۲۵٫۱۱٪ رسیدند. دادهٔ بازار و ترتیب اولیه یکسان بود. اختلاف از جمع بازده‌های لگاریتمی ۵، ۲۰ و ۶۰ جلسه‌ای و علامت بازده در پهنای بازار به آموزش و رتبه‌بندی رسید.',
-        'نسخهٔ جدید لگاریتم نسبت قیمت را در مسیر ثابت math.log محاسبه می‌کند. آزمون انتشار تطابق دو اجرای مستقل، مسیرهای روزانه، گزارش ۷۹۹ شناسه، کنترل‌های ریسک و نتایج مونت‌کارلو را بررسی می‌کند. جزئیات در repro-diagnostic-v0.9.2.json است.',
+        'برای ده شناسه، تبدیل معکوس لگاریتم در نسبت سرانه تا ۳٫۵۶ در ده به توان منفی ۱۵ اختلاف داشت. نسبت اکنون مستقیماً از حجم و تعداد محاسبه می‌شود. نسخهٔ جدید لگاریتم نسبت قیمت را در مسیر ثابت math.log محاسبه می‌کند. آزمون انتشار تطابق دو اجرای مستقل، مسیرهای روزانه، گزارش ۷۹۹ شناسه، کنترل‌های ریسک و نتایج مونت‌کارلو را بررسی می‌کند. جزئیات در repro-diagnostic-v0.9.2.json است.',
         'آخرین دریافت موفق منبع ساعت ۱۹:۲۰ تهران بود. تلاش بعدی منبع با خطای ۵۰۰ مواجه شد. ۶۸ شناسه فاقد معاملهٔ همان روزند. هیچ قیمت جایگزینی به عنوان معاملهٔ تازه ثبت نشده است.',
         'نتیجهٔ محقق‌شده با احتساب فروش‌های جزئی در شبیه‌سازی دفتر سفارش به ریال برابر است با '+str(r['comparison']['v090']['strict_book']['realized_including_partial_irr'])+'.']
 lines+=['','## دسترسی مستقیم کدال','',*['- '+a['symbol']+': '+a['status']+' '+a.get('error','') for a in probe['attempts']], 'آزمون آینده‌نگر هنوز نتیجه ندارد؛ ثبت محلی نباید به‌عنوان سود قطعی یا اجرای واقعی تلقی شود.','']
@@ -62,7 +62,7 @@ md='\n'.join(lines)
 for name in ('market-report-v0.9.2.json','action-audit-v0.9.2.json','codal-probe-v0.9.2.json','repro-diagnostic-v0.9.2.json','summary.json'):
     shutil.copy(results/name,root/'examples'/('summary-v0.9.2.json' if name=='summary.json' else name))
 skill=root/'skills/iran-market-research'
-for name in ('review090.py','strategy090.py','run090.py','run092.py','snapshot080.py','universe_research.py','depth080.py','forward092.py','codal_probe092.py','ensemble070.py'):
+for name in ('review090.py','strategy090.py','run090.py','run092.py','snapshot080.py','universe_research.py','depth080.py','forward092.py','codal_probe092.py','ensemble070.py','monitor070.py'):
     shutil.copy(root/name,skill/'scripts'/name)
 for f in [root/'MARKET-REPORT-0.9.2.md',root/'docs/RESEARCH-0.9.2.md',root/'docs/BUG-AUDIT-0.9.2.md',root/'examples/market-report-v0.9.2.json',
           root/'examples/snapshot-audit-v0.9.0.json',root/'examples/bootstrap-prior-v0.9.0.json']:

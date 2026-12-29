@@ -40,3 +40,12 @@ class Audit092(unittest.TestCase):
         ref=np.array([[math.log(x) for x in row] for row in a])
         np.testing.assert_array_equal(got,ref)
         np.testing.assert_array_equal(rolling_sum(got,2)>0,rolling_sum(ref,2)>0)
+
+    def test_direct_retail_ratio(self):
+        from monitor070 import flow_row
+        from unittest.mock import patch
+        row={41:102,42:7,47:43,48:3,13:500,43:8500,49:2000}
+        with patch('numpy.exp',side_effect=AssertionError('round trip')):
+            self.assertEqual(flow_row(row)['per_capita_ratio'],(102/7)/(43/3))
+        row.update({41:0,42:0})
+        self.assertIsNone(flow_row(row)['per_capita_ratio'])
