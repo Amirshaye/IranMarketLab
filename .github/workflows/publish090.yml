@@ -1,0 +1,48 @@
+name: Publish validated IranMarketLab 0.9 research
+on:
+  push:
+    branches: ['research/v0.9.0']
+    paths: ['.github/workflows/publish090.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Require completed exact validation
+        run: |
+          gh run watch 52520371921 --exit-status --interval 20
+          test "$(gh run view 52520371921 --json headSha --jq .headSha)" = "3a8e81ee13de0d490ff7099b6da1cdead5bc8ca5"
+          git diff --exit-code 3a8e81ee13de0d490ff7099b6da1cdead5bc8ca5 HEAD -- run090.py strategy090.py review090.py tests/test_v090.py requirements-080.txt universe_research.py strategy080.py data070.py
+          gh run download 52520371921 -n iranmarketlab-090-results -D results
+      - name: Verify and package
+        run: |
+          python package090.py
+          python -S review090.py results/market-report-v0.9.0.json --symbol فولاد > /dev/null
+          (cd release090 && sha256sum -c SHA256SUMS-v0.9.0.txt)
+      - name: Publish only if the previous release head is unchanged
+        run: |
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "06a9cfe0081b5b3c15b5714fc4eecee8361a60e3"
+          if gh release view v0.9.0 >/dev/null 2>&1; then echo 'Release exists; stopping'; exit 1; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md CHANGELOG.md MARKET-REPORT-0.9.0.md examples/*v0.9.0.json skills/iran-market-research
+          git commit -m "Publish validated 0.9.0 research evidence"
+          git push origin HEAD:main
+          gh release create v0.9.0 release090/* --target "$(git rev-parse HEAD)" --title "IranMarketLab v0.9.0 — research validation" --notes-file MARKET-REPORT-0.9.0.md --latest
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release090
+          path: release090/
+          if-no-files-found: ignore
