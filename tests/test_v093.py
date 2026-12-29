@@ -27,5 +27,12 @@ class LiquidityTests(unittest.TestCase):
             self.assertEqual(g.weight(0,0),.02)
             self.assertAlmostEqual(g.weight(1,0),.0145)
             self.assertAlmostEqual(g.weight(2,0),.01575)
-        g.ctx.stress=[0,0,0]
-        self.assertEqual(g.weight(2,0),.02)
+            g.ctx.stress=[0,0,0]
+            self.assertEqual(g.weight(2,0),.02)
+
+    def test_offline_audit(self):
+        from risk_report093 import explain,load_report
+        from pathlib import Path
+        text=explain(load_report(Path(__file__).resolve().parents[1]/'examples/market-report-v0.9.2.json'))
+        self.assertIn('منفی',text)
+        self.assertIn('25,134,501',text)

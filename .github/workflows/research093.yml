@@ -32,6 +32,7 @@ jobs:
           curl -fL --retry 2 https://raw.githubusercontent.com/sepehr071/codal-mcp/ace3e81db645b3ca003cfa4aa7838d579e6ec065/tests/fixtures/decision_1612323.html -o inputs/statements/1612323/1612323.html
           curl -fL --retry 2 https://raw.githubusercontent.com/sepehr071/codal-mcp/ace3e81db645b3ca003cfa4aa7838d579e6ec065/tests/fixtures/decision_1612323_sheet0.html -o inputs/statements/1612323/1612323_sheet0.html
       - run: python run093.py inputs results
+      - run: python -S risk_report093.py examples/market-report-v0.9.2.json > results/baseline-risk-fa.md
       - uses: actions/upload-artifact@v4
         with:
           name: liquidity-093
