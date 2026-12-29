@@ -78,6 +78,33 @@ def confirmation(model,guard,span):
         prev={int(j):r for r,j in enumerate(ids[:20])}
     return replace(model,order={**model.order,'industry':ranks})
 
+def continuity(model,window,penalty):
+    # Filing availability is uncertain. Only use historical observed reference gaps.
+    events=(np.abs(model.factor-1)>1e-8).astype(int)
+    sums=np.cumsum(events,axis=0)
+    sums[window:]-=sums[:-window].copy()
+    ranks=[]
+    for i,ids in enumerate(model.order['industry']):
+        score=np.arange(len(ids))+penalty*(sums[i,ids]>0)
+        ranks.append(ids[np.argsort(score,kind='stable')])
+    return replace(model,order={**model.order,'industry':ranks})
+
+def fixed_terminal(path,terminal_return,seed=909):
+    # Keep the write-down at maturity, never bootstrap a liquidation as a market day.
+    if not -1<terminal_return<=0:raise ValueError('Bad terminal return')
+    r=np.asarray(path,float)
+    rng=np.random.default_rng(seed)
+    losses=deep=0
+    for _ in range(10):
+        starts=rng.integers(len(r),size=(10000,12))
+        ix=((starts[:,:,None]+np.arange(20))%len(r)).reshape(-1,240)
+        wealth=np.cumprod(1+r[ix],axis=1)
+        peaks=np.maximum(1,np.maximum.accumulate(wealth,axis=1))
+        wealth[:,-1]*=1+terminal_return
+        losses+=int((wealth[:,-1]<1).sum())
+        deep+=int(((wealth/peaks-1).min(1)<-.1).sum())
+    return dict(paths=100000,loss_share=losses/100000,dd_beyond_10_share=deep/100000,terminal_return=terminal_return)
+
 def select(models):
     trials={}
     for label,(m,g) in models.items():
@@ -125,6 +152,11 @@ def run(folder,dest,late=False):
                 models[f's{span}f{fraction}']=(current,Capacity(guard,fraction))
     for span in (2,4,8):
         models['confirm'+str(span)]=(confirmation(model,guard,span),guard)
+    for window in (60,120,240):
+        for penalty in (2,5):
+            for source in ('baseline','s4f0'):
+                base_m,base_g=models[source]
+                models[f'{source}_gap{window}_{penalty}']=(continuity(base_m,window,penalty),base_g)
     label,scores,trials=select(models)
     print('TRAIN096',label,scores,flush=True)
     m,g=models[label]
@@ -132,7 +164,7 @@ def run(folder,dest,late=False):
     if result['mc']['paths']!=100000 or result['stress']['strict']['entries']!=0:raise ValueError('Invalid replay')
     candidate=view(result)
     paired=differences(ref_trace,trace)
-    stairs={};changes={};stress_mc={}
+    stairs={};changes={};stress_mc={};fixed={}
     for name,(mo,go) in [('baseline',(model,guard)),('signal_only',(alt,guard)),('tail_only',(model,Basket(guard,ret))),
                          ('full',(alt,Basket(guard,ret))),('candidate',(m,g))]:
         stairs[name],t=stress(mo,go)
@@ -140,6 +172,9 @@ def run(folder,dest,late=False):
         if metrics(t)!=expected['combined']:raise ValueError('Stress mismatch '+name)
         if name in ('candidate','baseline','full'):
             stress_mc[name]=mc100(t['path'])
+            raw=evaluate(mo,go,trace=True,basis='matched',cost=.025,lag=1)
+            if raw['path'][:-1]!=t['path'][:-1]:raise ValueError('Terminal leakage')
+            fixed[name]=fixed_terminal(raw['path'],(1+t['return'])/(1+raw['return'])-1)
         if name=='baseline':anchor=t
         else:changes[name]=attribution(z,anchor,t)
     print('DIAG096',json.dumps([stairs,changes],ensure_ascii=False),flush=True)
@@ -154,7 +189,7 @@ def run(folder,dest,late=False):
                  paired_positive=paired['paired']['interval95_bp'][0]>0,independent_forward=False)
     for key in ('loss_share','dd_beyond_10_share'):
         gates['stress_'+key]=stress_mc['candidate'][key]<=stress_mc['baseline'][key]
-    summary=dict(stress_mc=stress_mc,version='0.9.6-rc2',decision='ABSTAIN',promoted=False,snapshot=snap,selected=label,
+    summary=dict(fixed_terminal=fixed,stress_mc=stress_mc,version='0.9.6-rc3',decision='ABSTAIN',promoted=False,snapshot=snap,selected=label,
         training_scores=scores,checks=gates,baseline=baseline,candidate=candidate,paired=paired,
         stress_steps=stairs,attribution=changes,coverage=len(rows))
     dest.mkdir(exist_ok=True,parents=True)

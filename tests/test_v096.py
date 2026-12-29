@@ -52,3 +52,19 @@ class RepairTests(unittest.TestCase):
         self.assertEqual(m.order['industry'][1][0],2)
         self.assertIs(m.order['industry'][2],b)
         self.assertIs(m.order['renewal'],z.order['renewal'])
+
+    def test_reference_history(self):
+        from run096 import continuity
+        model=make_dataclass('Model',['order','factor'])
+        ids=np.arange(3)
+        z=model(dict(industry=[ids]*4),np.ones((4,3)))
+        z.factor[1,0]=2.
+        out=continuity(z,2,5).order['industry']
+        self.assertEqual([int(x[0]) for x in out],[0,1,1,0])
+
+    def test_single_terminal_charge(self):
+        from run096 import fixed_terminal
+        r=fixed_terminal([0.]*60,-.15)
+        self.assertEqual(r['loss_share'],1)
+        self.assertEqual(r['dd_beyond_10_share'],1)
+        self.assertEqual(fixed_terminal([0.]*60,0.)['loss_share'],0)
