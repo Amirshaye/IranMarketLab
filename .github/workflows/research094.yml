@@ -1,0 +1,40 @@
+name: IranMarketLab 0.9.4 entry consensus research
+on:
+  push:
+    branches: ['research/v0.9.4']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      PYTHONHASHSEED: '0'
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-080.txt
+      - run: python -m unittest discover -s tests -v
+      - name: Fetch pinned public data
+        run: |
+          mkdir -p inputs/statements/1612323
+          curl -fL --retry 2 https://github.com/ghodsizadeh/tehran-stocks/releases/download/data-latest/tse.sqlite.zst -o inputs/tse.sqlite.zst
+          python archive.py decompress inputs/tse.sqlite.zst inputs/tse.sqlite --compressed-sha b3dd903c31670ac2d74ab3e4899a7aa67da56868c77115987fbd823a80ba80fd --sqlite-sha 5baf6e5341248bfde6a0e1b6d92fc1c6dd8e54d40602121886096003566d9e16
+          curl -fL --retry 2 https://codeload.github.com/alitamizi/tse-data/zip/ad17aa69af3cc2abddda27c4c3fc9cc678b8d97b -o inputs/prior.zip
+          curl -fL --retry 2 https://codeload.github.com/alitamizi/tse-data/zip/5078a46e6ccfa9e32e85ad2aece88bdace2e573f -o inputs/morning.zip
+          curl -fL --retry 2 https://codeload.github.com/alitamizi/tse-data/zip/40597294d9d5fff6e3d7ed16176583710ae8706d -o inputs/latest.zip
+          curl -fL --retry 2 https://raw.githubusercontent.com/naser0931/codal-dashboard/763c14f74dfb26d6b420a9d20788adb76c1ae37e/database/codal_core_v2.db -o inputs/core.db
+          curl -fL --retry 2 https://raw.githubusercontent.com/sepehr071/codal-mcp/ace3e81db645b3ca003cfa4aa7838d579e6ec065/tests/fixtures/decision_1612323.html -o inputs/statements/1612323/1612323.html
+          curl -fL --retry 2 https://raw.githubusercontent.com/sepehr071/codal-mcp/ace3e81db645b3ca003cfa4aa7838d579e6ec065/tests/fixtures/decision_1612323_sheet0.html -o inputs/statements/1612323/1612323_sheet0.html
+      - run: python run094.py inputs results
+      - run: python -S risk_report093.py examples/market-report-v0.9.2.json > results/baseline-risk-fa.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: consensus-094
+          path: results/
+          if-no-files-found: error
