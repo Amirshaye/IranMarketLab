@@ -12,12 +12,12 @@ from zipfile import ZipFile
 from adaptive070 import queue_model
 
 
-def append_close(p,rates,books,details,path):
+def append_close(p,rates,books,details,path,*,expected_day='2026-12-29',previous_day='2026-12-28'):
     raw,ts,revision=tape(path)
     dt=instant(ts)
     day=dt.date().isoformat()
-    if dt.hour<14 or day!='2026-12-29' or str(p.days[-1])!='2026-12-28':
-        raise ValueError('Expected the post-session 2026-12-29 snapshot')
+    if dt.hour<14 or day!=expected_day or str(p.days[-1])!=previous_day or day<=previous_day:
+        raise ValueError('Expected an explicitly verified completed session and previous panel date')
     rows,quotes=read_tape(raw,ts,dict(zip(p.ids,p.names)))
     bar=np.full((1,len(rows),7),np.nan)
     flow=np.full((1,len(rows),2),np.nan,dtype=np.float32)

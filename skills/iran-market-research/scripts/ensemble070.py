@@ -1,7 +1,7 @@
 """Chronological, local three-tree ensemble. No network calls or model deserialization."""
 from __future__ import annotations
 import numpy as np
-from universe_research import rolling_sum, simulate
+from universe_research import rolling_sum, simulate, stable_log_ratio
 
 NAMES=('ret1','ret5','ret20','ret60','downside20','atr14','turnover_ratio','range_location',
        'peer20','rotation','retail_net5','retail_power5','market20','breadth20','risk_off')
@@ -16,7 +16,7 @@ def mean(x,w):
 
 def features(z,rates):
     o,h,l,c,last,ref,v=z.p.bars.transpose(2,0,1)
-    r=np.where(z.trade,np.clip(np.log(c/ref),-.12,.12),0.)
+    r=np.where(z.trade,np.clip(stable_log_ratio(c/ref),-.12,.12),0.)
     r5,r20,r60=(rolling_sum(r,w) for w in (5,20,60))
     downside=np.sqrt(rolling_sum(np.minimum(0.,r)**2,20)/20.)
     tr=(np.maximum(h,ref)-np.minimum(l,ref))/ref

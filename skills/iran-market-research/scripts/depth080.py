@@ -27,7 +27,7 @@ def depth(row,hi,lo):
     return q
 
 
-def executable(before,after,side):
+def _executable(before,after,side):
     if side not in ('buy','sell') or before.get('status')!='two_sided' or after.get('status')!='two_sided':
         return None
     sign=1 if side=='buy' else -1
@@ -46,6 +46,30 @@ def executable(before,after,side):
     size=int(min(.05*old,.05*new,.001*delta,.001*before['observed_volume']))
     return (limit,size) if size>0 else None
 
+
+def executable(before,after,side):
+    # A malformed book or timestamp never becomes a fill, including direct callers.
+    try:
+        if side not in ('buy','sell') or before.get('status')!='two_sided' or after.get('status')!='two_sided':
+            return None
+        field='ask' if side=='buy' else 'bid'
+        for q in (before,after):
+            if not isinstance(q['time'],str) or not re.fullmatch(r'(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]',q['time']):
+                return None
+            if not all(type(q[k]) in (int,float) and math.isfinite(q[k]) and q[k]>0 for k in ('bid','ask','observed_volume')) or q['bid']>=q['ask']:
+                return None
+        if not re.fullmatch(r'(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]',after['last_trade']):
+            return None
+        if not all(type(v) in (int,float) and math.isfinite(v) and v>0 for v in (before['lower'],before['upper'],before[field+'_volume'],after['last'])):
+            return None
+        if not before['lower']<=before['bid']<before['ask']<=before['upper']:
+            return None
+        levels=after[field+'_levels']
+        if not levels or any(not (type(p) in (int,float) and type(n) in (int,float) and math.isfinite(p) and math.isfinite(n) and p>0 and n>0) for p,n in levels):
+            return None
+        return _executable(before,after,side)
+    except (TypeError,ValueError,KeyError,AttributeError,OverflowError):
+        return None
 
 def capture_day(args):
     path,day,codes,live_bands=args

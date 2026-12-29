@@ -200,7 +200,7 @@ def flow_row(r):
         share,power=retail(r[41],r[47],r[42],r[48],r[13])
         buy,sell=num(r[43]),num(r[49])
         return dict(net_volume_share=share,net_value_irr=buy-sell if buy is not None and sell is not None else None,
-                    per_capita_ratio=float(np.exp(power)) if np.isfinite(power) else None)
+                    per_capita_ratio=(float(r[41])/float(r[42]))/(float(r[47])/float(r[48])) if np.isfinite(power) else None)
     except (ValueError,ZeroDivisionError):
         return None
 

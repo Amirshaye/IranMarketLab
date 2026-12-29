@@ -1,0 +1,24 @@
+{
+  "attempts": [
+    {
+      "symbol": "زگلدشت",
+      "monetary_verified": false,
+      "status": "unavailable",
+      "error": "Network/API unavailable: <urlopen error [Errno -3] Temporary failure in name resolution>"
+    },
+    {
+      "symbol": "وملت",
+      "monetary_verified": false,
+      "status": "unavailable",
+      "error": "Network/API unavailable: <urlopen error [Errno -3] Temporary failure in name resolution>"
+    },
+    {
+      "symbol": "گدنا",
+      "monetary_verified": false,
+      "status": "unavailable",
+      "error": "Network/API unavailable: <urlopen error timed out>"
+    }
+  ],
+  "monetary_verified": 0,
+  "limit": "three issuer probes; no access circumvention"
+}

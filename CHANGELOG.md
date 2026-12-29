@@ -1,3 +1,7 @@
+# v0.9.2
+
+- Data provenance, malformed book guards, report integrity, fresh paper forecast journal and cross-platform validation. Previous risk controls retained. See MARKET-REPORT-0.9.2.md.
+
 # v0.9.1
 
 - Bugfix-only: report integrity, packaged reference resolution, malformed order book inputs, chronology and simulation guards. Previous risk controls retained. See MARKET-REPORT-0.9.1.md.
