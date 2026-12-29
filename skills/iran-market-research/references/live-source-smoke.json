@@ -1,0 +1,14 @@
+{
+  "as_of": "2026-12-28T12:35:00+03:30",
+  "source_a": "https://farabixo.irfarabi.com/market-map?assetType=share",
+  "source_b": "https://rahavard365.com/",
+  "observed_a": "2026-12-28T12:29:26+03:30",
+  "observed_b": "2026-12-28T12:34:07+03:30",
+  "common_symbols": 5,
+  "matching_signs": 5,
+  "mean_abs_difference_percentage_points": 0.12599999999999995,
+  "max_abs_difference_percentage_points": 0.30999999999999994,
+  "warning": "Different observation times; only compare equivalent field semantics; not evidence of provider error or forecast accuracy.",
+  "status": "public market UI smoke test, not direct automated feed",
+  "details": "Both sources displayed public market changes; observations were at different times. No account data, raw quote table or credentials included."
+}

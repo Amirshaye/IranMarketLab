@@ -1,0 +1,182 @@
+{
+  "method": "Exploratory cost-aware objective designed after observing direction-model execution proxy weakness; train through 2023, validate 2024-2025 only, choose threshold on validation, evaluate 2026; no independent prospective evidence.",
+  "cost": 0.005,
+  "train": 7774,
+  "validation": 2178,
+  "test": 823,
+  "selected": "cash",
+  "threshold": 0.5,
+  "validation_candidates": {
+    "logit@0.5": {
+      "selected": 9,
+      "missing_trade_proxy": 0,
+      "sessions": 470,
+      "hypothetical_return": -0.0744570417142717,
+      "max_drawdown": -0.1123281769716683,
+      "annualized_sharpe_zero_rf": -0.7875564177846702,
+      "assumed_roundtrip_cost": 0.005,
+      "warning": "Illustrative only: no order-queue, actual fills, capital limits or verified costs. Not a tradable backtest."
+    },
+    "logit@0.55": {
+      "selected": 3,
+      "missing_trade_proxy": 0,
+      "sessions": 470,
+      "hypothetical_return": -0.00019955461523546436,
+      "max_drawdown": -0.018701958863858836,
+      "annualized_sharpe_zero_rf": 0.0025723431588005317,
+      "assumed_roundtrip_cost": 0.005,
+      "warning": "Illustrative only: no order-queue, actual fills, capital limits or verified costs. Not a tradable backtest."
+    },
+    "logit@0.6": {
+      "selected": 2,
+      "missing_trade_proxy": 0,
+      "sessions": 470,
+      "hypothetical_return": -0.018701958863858947,
+      "max_drawdown": -0.018701958863858947,
+      "annualized_sharpe_zero_rf": -0.9360808517065687,
+      "assumed_roundtrip_cost": 0.005,
+      "warning": "Illustrative only: no order-queue, actual fills, capital limits or verified costs. Not a tradable backtest."
+    },
+    "logit@0.65": {
+      "selected": 1,
+      "missing_trade_proxy": 0,
+      "sessions": 470,
+      "hypothetical_return": -0.0050000000000000044,
+      "max_drawdown": -0.0050000000000000044,
+      "annualized_sharpe_zero_rf": -0.7301020754057114,
+      "assumed_roundtrip_cost": 0.005,
+      "warning": "Illustrative only: no order-queue, actual fills, capital limits or verified costs. Not a tradable backtest."
+    },
+    "logit@0.7": {
+      "selected": 1,
+      "missing_trade_proxy": 0,
+      "sessions": 470,
+      "hypothetical_return": -0.0050000000000000044,
+      "max_drawdown": -0.0050000000000000044,
+      "annualized_sharpe_zero_rf": -0.7301020754057114,
+      "assumed_roundtrip_cost": 0.005,
+      "warning": "Illustrative only: no order-queue, actual fills, capital limits or verified costs. Not a tradable backtest."
+    },
+    "boost@0.5": {
+      "selected": 6,
+      "missing_trade_proxy": 0,
+      "sessions": 470,
+      "hypothetical_return": -0.04688791359225364,
+      "max_drawdown": -0.073308232003652,
+      "annualized_sharpe_zero_rf": -0.5653488396800775,
+      "assumed_roundtrip_cost": 0.005,
+      "warning": "Illustrative only: no order-queue, actual fills, capital limits or verified costs. Not a tradable backtest."
+    },
+    "boost@0.55": {
+      "selected": 0,
+      "missing_trade_proxy": 0,
+      "sessions": 470,
+      "hypothetical_return": 0.0,
+      "max_drawdown": 0,
+      "annualized_sharpe_zero_rf": null,
+      "assumed_roundtrip_cost": 0.005,
+      "warning": "Illustrative only: no order-queue, actual fills, capital limits or verified costs. Not a tradable backtest."
+    },
+    "boost@0.6": {
+      "selected": 0,
+      "missing_trade_proxy": 0,
+      "sessions": 470,
+      "hypothetical_return": 0.0,
+      "max_drawdown": 0,
+      "annualized_sharpe_zero_rf": null,
+      "assumed_roundtrip_cost": 0.005,
+      "warning": "Illustrative only: no order-queue, actual fills, capital limits or verified costs. Not a tradable backtest."
+    },
+    "boost@0.65": {
+      "selected": 0,
+      "missing_trade_proxy": 0,
+      "sessions": 470,
+      "hypothetical_return": 0.0,
+      "max_drawdown": 0,
+      "annualized_sharpe_zero_rf": null,
+      "assumed_roundtrip_cost": 0.005,
+      "warning": "Illustrative only: no order-queue, actual fills, capital limits or verified costs. Not a tradable backtest."
+    },
+    "boost@0.7": {
+      "selected": 0,
+      "missing_trade_proxy": 0,
+      "sessions": 470,
+      "hypothetical_return": 0.0,
+      "max_drawdown": 0,
+      "annualized_sharpe_zero_rf": null,
+      "assumed_roundtrip_cost": 0.005,
+      "warning": "Illustrative only: no order-queue, actual fills, capital limits or verified costs. Not a tradable backtest."
+    },
+    "ensemble@0.5": {
+      "selected": 6,
+      "missing_trade_proxy": 0,
+      "sessions": 470,
+      "hypothetical_return": -0.06677731361233086,
+      "max_drawdown": -0.09264629678306235,
+      "annualized_sharpe_zero_rf": -0.7769891550677018,
+      "assumed_roundtrip_cost": 0.005,
+      "warning": "Illustrative only: no order-queue, actual fills, capital limits or verified costs. Not a tradable backtest."
+    },
+    "ensemble@0.55": {
+      "selected": 1,
+      "missing_trade_proxy": 0,
+      "sessions": 470,
+      "hypothetical_return": -0.0050000000000000044,
+      "max_drawdown": -0.0050000000000000044,
+      "annualized_sharpe_zero_rf": -0.7301020754057114,
+      "assumed_roundtrip_cost": 0.005,
+      "warning": "Illustrative only: no order-queue, actual fills, capital limits or verified costs. Not a tradable backtest."
+    },
+    "ensemble@0.6": {
+      "selected": 0,
+      "missing_trade_proxy": 0,
+      "sessions": 470,
+      "hypothetical_return": 0.0,
+      "max_drawdown": 0,
+      "annualized_sharpe_zero_rf": null,
+      "assumed_roundtrip_cost": 0.005,
+      "warning": "Illustrative only: no order-queue, actual fills, capital limits or verified costs. Not a tradable backtest."
+    },
+    "ensemble@0.65": {
+      "selected": 0,
+      "missing_trade_proxy": 0,
+      "sessions": 470,
+      "hypothetical_return": 0.0,
+      "max_drawdown": 0,
+      "annualized_sharpe_zero_rf": null,
+      "assumed_roundtrip_cost": 0.005,
+      "warning": "Illustrative only: no order-queue, actual fills, capital limits or verified costs. Not a tradable backtest."
+    },
+    "ensemble@0.7": {
+      "selected": 0,
+      "missing_trade_proxy": 0,
+      "sessions": 470,
+      "hypothetical_return": 0.0,
+      "max_drawdown": 0,
+      "annualized_sharpe_zero_rf": null,
+      "assumed_roundtrip_cost": 0.005,
+      "warning": "Illustrative only: no order-queue, actual fills, capital limits or verified costs. Not a tradable backtest."
+    }
+  },
+  "holdout_proxy": {
+    "selected": 0,
+    "missing_trade_proxy": 0,
+    "sessions": 182,
+    "hypothetical_return": 0.0,
+    "max_drawdown": 0,
+    "annualized_sharpe_zero_rf": null,
+    "assumed_roundtrip_cost": 0.005,
+    "warning": "Illustrative only: no order-queue, actual fills, capital limits or verified costs. Not a tradable backtest."
+  },
+  "recent_proxy": {
+    "selected": 0,
+    "missing_trade_proxy": 0,
+    "sessions": 62,
+    "hypothetical_return": 0.0,
+    "max_drawdown": 0,
+    "annualized_sharpe_zero_rf": null,
+    "assumed_roundtrip_cost": 0.005,
+    "warning": "Illustrative only: no order-queue, actual fills, capital limits or verified costs. Not a tradable backtest."
+  },
+  "warning": "Proxy ignores queues and actual fills, fees are hypothetical. Cash means no acceptable validation model, not an investment recommendation. No trade strategy approved."
+}

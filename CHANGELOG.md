@@ -1,3 +1,10 @@
+# v0.7.0 — dated 799-ID replay and local research
+
+- Added local three-model walk-forward training, historical failure weighting, conditional buy/sell queue risk, sector rotation and retail flow.
+- Added ATR protection, profit lock, position risk budgets and entry anomaly checks while keeping exit persistence.
+- Added offline specialist review, dynamic Codal statement parsing, macro sensitivities, a local paper ledger and 10,000 block-resampled paths.
+- Replayed all 799 fixed IDs through 2026-12-28 and audited the 2026-12-29 tape separately. 125 tests passed. Risk-matched superiority and live execution remain unverified.
+
 # v0.6.0 — 799-ID market audit
 
 - Fixed empty secondary ID handling and primary equity board selection.

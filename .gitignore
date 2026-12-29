@@ -4,3 +4,11 @@ __pycache__/
 .env
 data/
 fixture-*/
+
+*.sqlite
+*.sqlite-*
+*.sqlite.zst
+*.jsonl
+catboost_info/
+latest.csv
+meta.json

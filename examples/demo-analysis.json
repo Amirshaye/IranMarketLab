@@ -1,0 +1,43 @@
+{
+  "symbol": "SYNTHETIC",
+  "as_of": "2024-11-03",
+  "first_date": "2024-01-01",
+  "observations": 220,
+  "data_kind": "synthetic",
+  "quote_unit": "IRR (must be verified by importer)",
+  "price_basis": "raw",
+  "technical_agent": {
+    "close": 10564.3,
+    "sma20": 10416.847,
+    "sma50": 11878.2592,
+    "ema12": 10443.539715940811,
+    "ema26": 10829.442247205077,
+    "rsi14": 36.45366704461329,
+    "return_20_sessions_pct": -4.449433080323873,
+    "volume_ratio_20_prior": 0.8171805975674508,
+    "daily_volatility_pct": 0.8670412860428668,
+    "historical_price_drawdown_pct": 35.141606404334055,
+    "trend": "down"
+  },
+  "orderflow_agent": {
+    "status": "available",
+    "net_real_money": 379360695.1759877,
+    "per_capita_buy_sell_ratio": 1.0857142857142859,
+    "buy_blocked": false,
+    "sell_blocked": false
+  },
+  "fundamental_agent": {
+    "status": "unavailable"
+  },
+  "macro_agent": {
+    "status": "unavailable"
+  },
+  "risk_agent": {
+    "insufficient_history": false,
+    "queue_constraints_unknown": false,
+    "zero_volume_sessions": 0,
+    "age_calendar_days": 785,
+    "max_drawdown_price_pct": 35.141606404334055
+  },
+  "decision": "Research only; no buy/sell recommendation; independent validation required."
+}

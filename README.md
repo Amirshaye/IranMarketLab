@@ -1,14 +1,44 @@
-# IranMarketLab v0.6.0
+# IranMarketLab v0.7.0
 
-تحلیل پژوهشی بورس ایران و فرابورس با اجرای محلی، بدون کلید هوش مصنوعی و بدون دسترسی به حساب کارگزاری.
+ابزار محلی پژوهش بورس ایران و فرابورس برای ۷۹۹ شناسه. برای خواندن گزارش یا اجرای مدل‌ها به API هوش مصنوعی، کلید، اشتراک داده یا حساب کارگزاری نیاز ندارید. حالت آفلاین با فایل کار می‌کند. دریافت فایل‌های تازه از منابع عمومی به اینترنت نیاز دارد.
 
-[گزارش فارسی و ریسک‌ها](MARKET-REPORT-0.6.0.md) · [دانلود نسخه و Skill](https://github.com/Amirshaye/IranMarketLab/releases/tag/v0.6.0)
+**پژوهشی و بدون ارسال سفارش**. در آزمون پایهٔ ۸۹۵ جلسه، بازده تجمعی سبد با موقعیت‌های باز ۱۵۶٫۱۲٪ و افت بیشینه ۶٫۱۱٪ بود. در سناریوی تعدیل محدود بازده ۸۴٫۲۴٪ و افت ۱۵٫۱۹٪ شد. برتری پایدار نسخهٔ جدید تأیید نشده است.
 
-**RESEARCH_ONLY_NO_TRADE**. 799 instrument IDs audited through 2026-12-28. Of these, 788 had new observations in the appended seven sessions. Trading is disabled. The dated archive does not establish complete historical membership. Stable profitability has not been shown.
+[گزارش فارسی](MARKET-REPORT-0.7.0.md) · [فایل نتیجهٔ ۷۹۹ شناسه](examples/market-report-v0.7.0.json) · [دانلود Skill](https://github.com/Amirshaye/IranMarketLab/releases/download/v0.7.0/IranMarketLab-Agent-Skill-v0.7.0.zip) · [دانلود پروژه](https://github.com/Amirshaye/IranMarketLab/releases/download/v0.7.0/IranMarketLab-v0.7.0.zip)
 
-## Install and review
+## شروع سریع
 
-Download IranMarketLab-Agent-Skill-v0.6.0.zip and import its iran-market-research directory into a compatible host. In a chat without skill installation, provide the ZIP to a file-capable host and ask it to read SKILL.md. No AI key or broker credentials are needed. The full project ZIP includes tests and reports. For the installed Skill, replace paths to the Python files with scripts/ and examples/ with references/.
+بستهٔ Skill را به میزبان سازگار بدهید یا پوشهٔ iran-market-research را به محل نصب اسکیل منتقل کنید. اگر محیط فقط امکان خواندن فایل دارد، بسته را باز کنید و SKILL.md و گزارش را به آن بدهید. اجرای کد یا نصب خودکار به قابلیت میزبان بستگی دارد. برای بررسی گزارش، پایتون ۳٫۱۰ به بالا با کتابخانهٔ استاندارد کافی است.
+
+~~~sh
+python review070.py examples/market-report-v0.7.0.json
+python review070.py examples/market-report-v0.7.0.json --symbol فولاد
+python review070.py examples/market-report-v0.7.0.json --symbol 46348559193224090
+python macro070.py examples/SYNTHETIC-macro.json
+~~~
+
+در بستهٔ اسکیل، فایل‌های پایتون داخل scripts و گزارش‌ها داخل references قرار دارند. درخواست نمونه برای میزبان فارسی‌زبان
+
+> ایران مارکت لب ۰٫۷٫۰ را از روی SKILL.md اجرا کن. برای فولاد تاریخ آخرین داده، شواهد بنیادی، جریان حقیقی، احتمال صف و ریسک خروج را جداگانه بررسی کن. نتیجهٔ مدیر ریسک و نقد مستقل را هم بنویس. اعداد گمشده را حدس نزن.
+
+## اجرای پژوهش و دفتر آزمایشی
+
+[راهنمای بازتولید و منابع](PROVENANCE.md) و [دفتر روزانه](docs/PAPER-PROTOCOL.md) را ببینید. برای اجرای کامل، وابستگی‌های محلی به پایتون ۳٫۱۲ و دادهٔ منطبق نیاز دارند. کد ارزیابی و مدل‌ها هیچ درخواستی به سرویس هوش مصنوعی نمی‌فرستند.
+
+~~~sh
+python -m pip install -r requirements-070.txt
+python -m unittest discover -s tests -v
+python run070.py tse.sqlite close.zip refresh.zip live.zip result.json --brent brent.csv --filing income.html --filing balance.html --jalali-cutoff "1405/10/08 09:20:31"
+python codal070.py income.html balance.html --as-of "1405/10/08 09:20:31"
+python paper070.py examples/market-report-v0.7.0.json paper.sqlite observe latest.csv
+python paper070.py examples/market-report-v0.7.0.json paper.sqlite status
+~~~
+
+The dated replay uses four annual folds, 20-session label purging, three CPU gradient boosters, retail flow, leave-one-out sector rotation and an empirical two-sided queue model. Core stop, trailing, circuit breaker, review, liquidity and pending exits remain active. New ATR thresholds can tighten the previous limits. The included model scores are research ranks. Raw prices, expenses, execution delay, open holdings, the fixed universe and uncertain corporate actions materially affect results. Paper records remain local. This release does not schedule background jobs or enable trading.
+
+The macro example uses explicit assumed net exposures in IRR for the scenario period, annual variable borrowing cost changes in percentage points and relative underlying price shocks. Avoid double-counting exposures, including FX embedded in commodities. It estimates changes to pre-tax amounts, with no stock-price conversion.
+
+## Previous research and backward-compatible commands
 
 Run the offline report on Python 3.10 or newer, without third-party libraries.
 

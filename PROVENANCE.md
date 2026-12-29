@@ -1,3 +1,23 @@
+# v0.7.0 reproducibility
+
+The offline report and eight research views run without an API key or internet. The full experiment reads local files. It was run on Linux with Python 3.12, NumPy 2.3.5, XGBoost CPU 3.5.0, LightGBM 4.7.0 and CatBoost 1.2.10. Optional online adapters for older commands stay separate. Use only data you are entitled to access. No raw vendor dump is bundled.
+
+| Input | Source and recorded cutoff |
+|---|---|
+| tse.sqlite | [Tehran Stocks archive](https://github.com/ghodsizadeh/tehran-stocks/releases/tag/data-latest), through 2026-12-15. Uncompressed SHA256 5baf6e5341248bfde6a0e1b6d92fc1c6dd8e54d40602121886096003566d9e16 |
+| close.zip | [December 28 end-of-day snapshot](https://codeload.github.com/alitamizi/tse-data/zip/ad17aa69af3cc2abddda27c4c3fc9cc678b8d97b), 23:55:51 Tehran |
+| refresh.zip | [Price history, historical books, client types](https://codeload.github.com/alitamizi/tse-data/zip/5ec8740282d1113956e4c82c2c515c56394a0446), 2026-12-29 09:11:15 Tehran |
+| live.zip | [Same-day observation](https://codeload.github.com/alitamizi/tse-data/zip/ac10931c593360fcbde9d5b5fdc817652426f5f4), 09:20:31 Tehran |
+| brent.csv | [EIA Brent via FRED](https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILBRENTEU), last available observation 2026-12-22. Derivative context only |
+| income.html and balance.html | [Archived original Codal income](https://raw.githubusercontent.com/sepehr071/codal-mcp/ace3e81db645b3ca003cfa4aa7838d579e6ec065/tests/fixtures/decision_1612323.html) and [balance sheet](https://raw.githubusercontent.com/sepehr071/codal-mcp/ace3e81db645b3ca003cfa4aa7838d579e6ec065/tests/fixtures/decision_1612323_sheet0.html), tracing 1612323, standalone, unaudited |
+| FX, gold, interest and announcements | Embedded TGJU snapshots, Codal notifications and news in live.zip. Interest is a secondary headline observation, item news-a15fbe5daf787a8d published December 14 and captured December 15. These are outside the return calculation |
+
+Original file digests and derived evidence are recorded in data070.py and examples/market-report-v0.7.0.json. The two price archives accept a hash of all member names and contents plus the same Git commit when GitHub repackages a branch ZIP under a different directory name. The live digest in the report identifies the ZIP actually used. Upstream latest assets can change, historical revisions can disappear, and vendor publication is outside this project's control. Preserve private local copies when reproducing. Unknown snapshots fail closed. Omit the optional Brent and filing arguments as a group for the portfolio-only result. Cross-vendor instrument mapping uses numeric insCode and consistency checks. The dated universe and sector assignments carry survivor bias.
+
+Training begins in 2015. The label measures next open to last trade of session 20, with 0.75% each way. It requires a continuous, comparable-price path. The final 20 sessions of each evaluation fold without an in-fold label are excluded from scoring. Each estimator uses the same random subset of prior eligible rows, with explicitly weighted examples of prior baseline failures. Fold-level seeds are fixed. Equal averaging is used. The 2023–24 development sweep scores median and worst net log growth after a drawdown penalty, across base, cost, delay, and adjustment scenarios. Preliminary overlay comparisons and past versions also used this market history. All tests are exploratory. The risk-matched comparison scales both daily paths to the lower of their previous 60-session volatilities with cash. Monte Carlo uses circular 20-session blocks.
+
+Daily historical calculations use last trades to mark positions and separate close/reference ratios to account for changes. The report includes synthetic fractional reinvestment, raw and archive-matched alternatives. Paper observations require an eligible quoted bid and ask and cap filled size. Strict verified execution count remains zero. The passive basket ignores execution constraints. The 0.6 reference and 0.7 candidate share identical refreshed dates, identifiers and assumptions.
+
 # v0.3.0 data provenance
 
 Source: https://github.com/amirmohamadazimi/market-data-warehouse/tree/main/data/sample/tse/2026-09-28 ; underlying provider described as pytse-client. Source Git blobs retrieved and verified, normalized locally. These are externally archived daily observations, not direct live-exchange verified data. Source `adjClose` is official final price (not assumed adjusted), `close` is last trade and `yesterday` is reference. Source SHA256:

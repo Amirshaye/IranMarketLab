@@ -71,6 +71,7 @@ def book(record,hi,lo):
 
 def day_data(args):
     path,day,codes=args
+    flows={}
     bars,quotes,bands,seen,first={}, {}, {}, set(),set()
     with ZipFile(path) as z:
         try:
@@ -101,7 +102,8 @@ def day_data(args):
                 except (IndexError,ValueError):
                     continue
                 bars[code]=(t,bar)
-    return day,dict(quotes=quotes,bars=bars,seen=sorted(seen),static=sorted(bands))
+                flows[code]=[row[k] for k in (13,17,14,18)]
+    return day,dict(flows=flows,quotes=quotes,bars=bars,seen=sorted(seen),static=sorted(bands))
 
 
 def process(path,ids,start,workers=3):
@@ -117,7 +119,7 @@ def good(row):
     return bool(clean(np.array([row],dtype=float))[0])
 
 
-def extend(p,path,sessions):
+def extend(p,path,sessions,history_source=None):
     """Never turn the last known quote for a halted ID into a new close."""
     newest={}
     hist=defaultdict(dict)
@@ -135,6 +137,7 @@ def extend(p,path,sessions):
                 newest[r[0]]=(r[3][:10],[float(r[k]) for k in (9,11,10,6,4,8,13)])
         if set(newest)!=set(p.ids):
             raise ValueError('Incomplete identity coverage')
+    with ZipFile(history_source or path) as z:
         for code in p.ids:
             try:
                 for r in csv_rows(z,'history_raw/'+code+'.csv.xz'):

@@ -148,6 +148,8 @@ class Position:
     last_seen: int
     proceeds: float = 0.
     exit_reason: str = ''
+    entered: int = -1
+    initial_atr: float = 0.
 
 
 def summarize(path):
@@ -179,7 +181,7 @@ def minimum(z,j,policy):
     return policy['base_order_irr'] if z.p.boards[j]=='IFB_BASE' else policy['min_order_irr']
 
 
-def plan(z,i,rule,positions,nav,cash,risk,paused,policy=None):
+def plan(z,i,rule,positions,nav,cash,risk,paused,policy=None,overlay=None):
     """At close i, reserve fixed budgets without knowing next bar, sale proceeds or fills."""
     policy = POLICY if policy is None else policy
     core = policy is CORE
@@ -200,7 +202,11 @@ def plan(z,i,rule,positions,nav,cash,risk,paused,policy=None):
         if j in positions or sectors[sector]>=policy['sector_limit'] or z.p.names[j] in names:
             continue
         alloc = min(budget,nav*policy['position_weight'])
+        if overlay is not None:
+            alloc = min(alloc,nav*overlay.weight(i,j))
         cap = int(z.adv[i,j]*policy['participation'])
+        if overlay is not None and cap*z.p.bars[i,j,4]<alloc*overlay.min_fraction:
+            continue
         if min(cap*z.p.bars[i,j,4],alloc)<minimum(z,j,policy):
             continue
         choices.append((j,float(alloc),cap))
@@ -212,7 +218,7 @@ def plan(z,i,rule,positions,nav,cash,risk,paused,policy=None):
 
 
 def simulate(z,rule,hold,start,end,cost=BASE_COST,strict=False,*,risk=True,
-             basis='reference',trace=False,lag=0,terminal_haircut=0.,core=False,capital=None,books=None):
+             basis='reference',trace=False,lag=0,terminal_haircut=0.,core=False,capital=None,books=None,overlay=None):
     """Opening proxy. Fills depend on the observed day only as an ex-post feasibility veto."""
     if (hold<1 or not 0<=cost<.10 or basis not in ('reference','raw','matched') or
             not 0<=terminal_haircut<=1 or lag not in (0,1) or rule not in z.order):
@@ -230,6 +236,7 @@ def simulate(z,rule,hold,start,end,cost=BASE_COST,strict=False,*,risk=True,
     blocked, exits, by_id = Counter(), Counter(), Counter()
     attempts = switches = events = matched = extreme = partial = forced_wait = 0
     costs = 0.
+    ledger = []
     pause_until = -1
     circuit = False
     pending = []
@@ -281,13 +288,15 @@ def simulate(z,rule,hold,start,end,cost=BASE_COST,strict=False,*,risk=True,
                 pos.exit_reason = 'trailing'
             elif risk and not core and z.risk_off[prior]:
                 pos.exit_reason = 'regime'
+            elif risk and overlay is not None and (reason := overlay.exit(prior,j,pos,equity)):
+                pos.exit_reason = reason
             elif i>=pos.due:
                 # At review, renew qualifying holdings. Never sell simply to rebuy the name.
                 if core and j in z.order.get('renewal',z.order[rule])[prior][:policy['max_positions']*3]:
                     pos.due = i+hold
                 else:
                     pos.exit_reason = 'time' 
-        choices = plan(z,prior,rule,positions,nav,cash,risk,circuit,policy)
+        choices = plan(z,prior,rule,positions,nav,cash,risk,circuit,policy,overlay)
         if lag:
             old, pending = pending, choices
             # Delayed requests expire if no longer in the prior close's plan.
@@ -325,6 +334,7 @@ def simulate(z,rule,hold,start,end,cost=BASE_COST,strict=False,*,risk=True,
             pos.qty -= q
             if pos.qty<=1.e-10:
                 closed.append(pos.proceeds/pos.cost-1)
+                ledger.append((pos.entered,i,j,pos.proceeds-pos.cost,pos.exit_reason))
                 exits[pos.exit_reason] += 1
                 del positions[j]
             else:
@@ -342,7 +352,8 @@ def simulate(z,rule,hold,start,end,cost=BASE_COST,strict=False,*,risk=True,
             debit = q*px*(1+half)
             cash -= debit
             costs += q*px*half
-            positions[j] = Position(q,debit,i+hold,px,debit,i)
+            positions[j] = Position(q,debit,i+hold,px,debit,i,entered=i,
+                                    initial_atr=float(overlay.atr[prior,j]) if overlay is not None else 0.)
             by_id[j] += 1
         if cash<-.0001 or len(positions)>policy['max_positions']:
             raise ArithmeticError('Budget violation')
@@ -373,8 +384,12 @@ def simulate(z,rule,hold,start,end,cost=BASE_COST,strict=False,*,risk=True,
         blocked=dict(blocked),delayed_exit_sessions=forced_wait,partial_sells=partial,
         circuit_activations=switches,paid_cost_irr=round(costs,2),
         first_day=str(days[ix[0]]),last_day=str(days[ix[-1]]))
+    wins = sum(max(0,x[3]) for x in ledger)
+    losses = -sum(min(0,x[3]) for x in ledger)
+    result.update(profit_factor_closed=wins/losses if losses>0 else None,
+                  closed_pnl_irr=round(wins-losses,2))
     if trace:
-        result.update(path=path,orders=audit,per_id=dict(by_id),exposure=exposure)
+        result.update(ledger=ledger,path=path,orders=audit,per_id=dict(by_id),exposure=exposure)
     return result
 
 
@@ -465,7 +480,7 @@ def passive(z,start,end,cost):
                 allocated=float(1-cash),path=path)
 
 
-def per_security(z,rows,rule,hold,core=False):
+def per_security(z,rows,rule,hold,core=False,overlay=None):
     """Isolate each ID. No substitutions. Keep every rejection and every no-fill."""
     from dataclasses import replace
     # In each simulation only this ID may be chosen. Same liquidity, signal and budget tests.
@@ -480,8 +495,8 @@ def per_security(z,rows,rule,hold,core=False):
         orders = blank.copy()
         for i in which:
             orders[i] = (j,)
-        single = replace(z,order={rule:orders,'renewal':z.order[rule]})
-        sim = simulate(single,rule,hold,'2023-01-01','2026-12-31',core=core)
+        single = replace(z,order={rule:orders,'renewal':z.order.get('renewal',z.order[rule])})
+        sim = simulate(single,rule,hold,'2023-01-01','2026-12-31',core=core,overlay=overlay)
         output = 'core_isolated' if core else 'isolated'
         row[output] = {k:sim[k] for k in ('return','drawdown','entries','attempts','completed',
                                                     'open_positions','reference_events')}
@@ -492,7 +507,7 @@ def per_security(z,rows,rule,hold,core=False):
 
 
 def compact(sim):
-    return {k:v for k,v in sim.items() if k not in ('path','per_id','orders','exposure')}
+    return {k:v for k,v in sim.items() if k not in ('path','per_id','orders','exposure','ledger')}
 
 
 def gate(report):

@@ -1,0 +1,75 @@
+{
+  "train": 8908,
+  "validation": 1044,
+  "holdout": 530,
+  "year": 2026,
+  "models": {
+    "xgboost": {
+      "status": "dependency_unavailable",
+      "package": "xgboost"
+    },
+    "lightgbm": {
+      "status": "dependency_unavailable",
+      "package": "lightgbm"
+    },
+    "catboost": {
+      "status": "dependency_unavailable",
+      "package": "catboost"
+    },
+    "lstm": {
+      "status": "tested",
+      "threshold": 0.525,
+      "validation": {
+        "n": 1044,
+        "accuracy": 0.7126436781609196,
+        "balanced_accuracy": 0.713281402644705,
+        "up_rate": 0.5335249042145593,
+        "tp": 392,
+        "tn": 352,
+        "fp": 135,
+        "fn": 165,
+        "brier": 0.19797160638097897
+      },
+      "holdout": {
+        "n": 530,
+        "accuracy": 0.7226415094339622,
+        "balanced_accuracy": 0.7082837804108121,
+        "up_rate": 0.5867924528301887,
+        "tp": 246,
+        "tn": 137,
+        "fp": 82,
+        "fn": 65,
+        "brier": 0.18558420407245438
+      },
+      "note": "Retrospective experiment; not chosen or deployed by holdout performance."
+    },
+    "temporal_attention": {
+      "status": "tested",
+      "threshold": 0.45,
+      "validation": {
+        "n": 1044,
+        "accuracy": 0.7136015325670498,
+        "balanced_accuracy": 0.7117275371508411,
+        "up_rate": 0.5335249042145593,
+        "tp": 412,
+        "tn": 333,
+        "fp": 154,
+        "fn": 145,
+        "brier": 0.1953000993025005
+      },
+      "holdout": {
+        "n": 530,
+        "accuracy": 0.7339622641509433,
+        "balanced_accuracy": 0.7186054706426463,
+        "up_rate": 0.5867924528301887,
+        "tp": 251,
+        "tn": 138,
+        "fp": 81,
+        "fn": 60,
+        "brier": 0.18619191079764646
+      },
+      "note": "Retrospective experiment; not chosen or deployed by holdout performance."
+    }
+  },
+  "warning": "All model scores are retrospective, not guaranteed profit; temporal_attention is a compact TFT-inspired experiment, not full Temporal Fusion Transformer. Missing dependencies are not tested."
+}

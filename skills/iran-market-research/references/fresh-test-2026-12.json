@@ -1,0 +1,269 @@
+{
+  "status": "fresh_temporal_test",
+  "source": "Rahavard365 visible daily trade tables, authorized user access, 2026-12-28; prior archive verified overlap",
+  "after": "2026-09-28",
+  "first_target": "2026-09-29",
+  "last_target": "2026-12-27",
+  "model": "gradient_boosted_stumps",
+  "threshold": 0.525,
+  "frozen_model_sha256": "3b7e923fe7caf3ff9cf892811b4887ae830190cf29911804b21f675429914255",
+  "validation_before": "2026-01-01",
+  "metrics": {
+    "n": 293,
+    "accuracy": 0.6962457337883959,
+    "balanced_accuracy": 0.6911750197316495,
+    "up_rate": 0.6177474402730375,
+    "tp": 129,
+    "tn": 75,
+    "fp": 37,
+    "fn": 52,
+    "brier": 0.21777395637777797
+  },
+  "baselines": {
+    "momentum_1": {
+      "n": 293,
+      "accuracy": 0.6075085324232082,
+      "balanced_accuracy": 0.5819110102604578,
+      "up_rate": 0.6177474402730375,
+      "tp": 125,
+      "tn": 53,
+      "fp": 59,
+      "fn": 56,
+      "brier": 0.3924914675767918
+    },
+    "always_up": {
+      "n": 293,
+      "accuracy": 0.6177474402730375,
+      "balanced_accuracy": 0.5,
+      "up_rate": 0.6177474402730375,
+      "tp": 181,
+      "tn": 0,
+      "fp": 112,
+      "fn": 0,
+      "brier": 0.3822525597269625
+    },
+    "always_down": {
+      "n": 293,
+      "accuracy": 0.3822525597269625,
+      "balanced_accuracy": 0.5,
+      "up_rate": 0.6177474402730375,
+      "tp": 0,
+      "tn": 112,
+      "fp": 0,
+      "fn": 181,
+      "brier": 0.6177474402730375
+    }
+  },
+  "per_symbol": {
+    "fameli": {
+      "n": 62,
+      "accuracy": 0.6774193548387096,
+      "balanced_accuracy": 0.6760710553814002,
+      "up_rate": 0.532258064516129,
+      "tp": 23,
+      "tn": 19,
+      "fp": 10,
+      "fn": 10,
+      "brier": 0.24497626439734557
+    },
+    "foolad": {
+      "n": 62,
+      "accuracy": 0.7258064516129032,
+      "balanced_accuracy": 0.6995104039167687,
+      "up_rate": 0.6935483870967742,
+      "tp": 33,
+      "tn": 12,
+      "fp": 7,
+      "fn": 10,
+      "brier": 0.20529526858080407
+    },
+    "khodro": {
+      "n": 60,
+      "accuracy": 0.6666666666666666,
+      "balanced_accuracy": 0.6666666666666666,
+      "up_rate": 0.7,
+      "tp": 28,
+      "tn": 12,
+      "fp": 6,
+      "fn": 14,
+      "brier": 0.23365289747377996
+    },
+    "shepna": {
+      "n": 47,
+      "accuracy": 0.7446808510638298,
+      "balanced_accuracy": 0.7518518518518519,
+      "up_rate": 0.574468085106383,
+      "tp": 19,
+      "tn": 16,
+      "fp": 4,
+      "fn": 8,
+      "brier": 0.18963383444720755
+    },
+    "vbmellat": {
+      "n": 62,
+      "accuracy": 0.6774193548387096,
+      "balanced_accuracy": 0.6688034188034189,
+      "up_rate": 0.5806451612903226,
+      "tp": 26,
+      "tn": 16,
+      "fp": 10,
+      "fn": 10,
+      "brier": 0.2090156468806148
+    }
+  },
+  "execution_proxy": [
+    {
+      "selected": 166,
+      "missing_trade_proxy": 0,
+      "sessions": 62,
+      "hypothetical_return": -0.358645365595611,
+      "max_drawdown": -0.36489513398884055,
+      "annualized_sharpe_zero_rf": -7.726107701552742,
+      "assumed_roundtrip_cost": 0.005,
+      "warning": "Illustrative only: no order-queue, actual fills, capital limits or verified costs. Not a tradable backtest."
+    },
+    {
+      "selected": 166,
+      "missing_trade_proxy": 0,
+      "sessions": 62,
+      "hypothetical_return": -0.5114012120719813,
+      "max_drawdown": -0.5114012120719813,
+      "annualized_sharpe_zero_rf": -12.208064399918907,
+      "assumed_roundtrip_cost": 0.01,
+      "warning": "Illustrative only: no order-queue, actual fills, capital limits or verified costs. Not a tradable backtest."
+    },
+    {
+      "selected": 166,
+      "missing_trade_proxy": 0,
+      "sessions": 62,
+      "hypothetical_return": -0.7176030743476711,
+      "max_drawdown": -0.7176030743476711,
+      "annualized_sharpe_zero_rf": -19.91839146693281,
+      "assumed_roundtrip_cost": 0.02,
+      "warning": "Illustrative only: no order-queue, actual fills, capital limits or verified costs. Not a tradable backtest."
+    }
+  ],
+  "merge_provenance": [
+    {
+      "symbol": "fameli",
+      "prior_rows": 4296,
+      "prior_invalid": 0,
+      "observed_rows": 66,
+      "overlap_exact": 4,
+      "fields_compared": [
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+        "prev_close",
+        "last"
+      ],
+      "added_rows": 62,
+      "first_added": "2026-09-29",
+      "last_added": "2026-12-27",
+      "source_sha256": "7faa4f7c9bd6b1e87018ed12b765e28a28db42226a6c1c49c0ead7bc723c5a53",
+      "old_sha256": "a5cb7e876ece61413ec5a90e02cf5f7892df61ec70bb63ed50d2ee3086aedb1b",
+      "merged_sha256": "ed560d6436d05d5c8be47c634c8c27213eaecfae7f7986aed254297549a856af",
+      "note": "Reference derived independently as official close minus reported change, checked against last-minus-change; no current intraday row included."
+    },
+    {
+      "symbol": "foolad",
+      "prior_rows": 4234,
+      "prior_invalid": 0,
+      "observed_rows": 66,
+      "overlap_exact": 4,
+      "fields_compared": [
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+        "prev_close",
+        "last"
+      ],
+      "added_rows": 62,
+      "first_added": "2026-09-29",
+      "last_added": "2026-12-27",
+      "source_sha256": "75a9d2c9644ed2cd5f56ae643327e5988ee461b2a1f7eb8f90d19d498ee3b3b1",
+      "old_sha256": "8400108b403cca402691e12900de228a76921079846003e95ac67425f8b70431",
+      "merged_sha256": "562c0b5b231c884f7bbef6013cefb1efebc2666c9c80f78277905a52e757b06d",
+      "note": "Reference derived independently as official close minus reported change, checked against last-minus-change; no current intraday row included."
+    },
+    {
+      "symbol": "khodro",
+      "prior_rows": 5289,
+      "prior_invalid": 0,
+      "observed_rows": 64,
+      "overlap_exact": 4,
+      "fields_compared": [
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+        "prev_close",
+        "last"
+      ],
+      "added_rows": 60,
+      "first_added": "2026-09-29",
+      "last_added": "2026-12-27",
+      "source_sha256": "68c48ce8cfbcb888d87eba4d6fe20d8da0baa420d6724d93d1830af5f20f107a",
+      "old_sha256": "bb8ac9f444c484245cf396d2ebff92a9b3b47a6e9d641594642b6dd877a62ff4",
+      "merged_sha256": "e2ceef049f607a895d50a9426da03331f97deaaee38320500f0692e864d59421",
+      "note": "Reference derived independently as official close minus reported change, checked against last-minus-change; no current intraday row included."
+    },
+    {
+      "symbol": "shepna",
+      "prior_rows": 3475,
+      "prior_invalid": 1,
+      "observed_rows": 51,
+      "overlap_exact": 4,
+      "fields_compared": [
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+        "prev_close",
+        "last"
+      ],
+      "added_rows": 47,
+      "first_added": "2026-09-29",
+      "last_added": "2026-12-27",
+      "source_sha256": "92621d13bb0906785588e7a6ed21b1ddc47bafc9e78e8a983e1511af513d4f74",
+      "old_sha256": "631b92c3610f808436943f3e2e9eafdd789db6618984b90742fb72c3dfcb33f1",
+      "merged_sha256": "a3cf9b298b59f302c01189d5d1c278c48fb550683c06dad86217bfda2843b2f7",
+      "note": "Reference derived independently as official close minus reported change, checked against last-minus-change; no current intraday row included."
+    },
+    {
+      "symbol": "vbmellat",
+      "prior_rows": 3691,
+      "prior_invalid": 0,
+      "observed_rows": 66,
+      "overlap_exact": 4,
+      "fields_compared": [
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+        "prev_close",
+        "last"
+      ],
+      "added_rows": 62,
+      "first_added": "2026-09-29",
+      "last_added": "2026-12-27",
+      "source_sha256": "02c00f7fa61643808d0f1e86e6d248aa437f36acb36df7c8f692115351bb8cce",
+      "old_sha256": "e79300de51fb5b43d567e9a1bdac620c5ba6d04e7581c8638b6dbd595c79fbeb",
+      "merged_sha256": "0c3a30a7e61ab2c9f3942a7011aa937e1d9466ecf95a61da6e9ee493f8c1a0df",
+      "note": "Reference derived independently as official close minus reported change, checked against last-minus-change; no current intraday row included."
+    }
+  ],
+  "warnings": [
+    "Model and threshold were frozen before these new historical records were retrieved. This is a retrospective chronological evaluation, not timestamped prospective paper trading.",
+    "Five selected large equities, correlated sessions; not representative of the whole market.",
+    "Official close over reported reference direction, not profit or trade execution.",
+    "No current day row included. No raw third-party data or account information redistributed."
+  ]
+}
