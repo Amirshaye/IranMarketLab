@@ -2,15 +2,15 @@
 name: iran-market-research
 description: Evidence-based Iranian equity research, بورس ایران و فرابورس, کدال, تابلوخوانی, market screening, portfolio risk and historical evaluation using authorized market data and local models.
 ---
-# IranMarketLab v0.9.1
+# IranMarketLab v0.9.2
 
 Use this skill for Iranian equity research, not live order execution. The host model itself undertakes eight specialist roles sequentially or with its native delegation when actually supported. No AI API key, external LLM endpoint or broker credential is required. Paths below are relative to this SKILL.md; Python core and portable inference use the standard library. NumPy is needed for the market-wide replay and retraining, and the dependencies in references/requirements-080.txt for full local refits. Read `references/INPUTS.md` and `references/PROVENANCE.md` for source contracts, date semantics and limitations. Do not collect credentials, portfolio balances or account IDs from brokerage sites; use only authorized public market data and explicitly supplied portfolio weights.
 
 ## Mandatory research gate
 
-Read references/MARKET-REPORT-0.9.1.md. Run python scripts/review090.py references/market-report-v0.9.1.json --symbol NAME_OR_INSCODE. The 0.8 report is historical comparison only. It works offline with the Python standard library. Return the technical, fundamental, flow, macro, news and quantitative evidence to the host, followed by the risk veto and independent critique. Use numerical instrument IDs to resolve duplicate names. Keep RESEARCH_ONLY_NO_TRADE and ABSTAIN. Never turn a score, headline or price limit into an order.
+Read references/MARKET-REPORT-0.9.2.md. Run python scripts/review090.py references/market-report-v0.9.2.json --symbol NAME_OR_INSCODE. The 0.8 report is historical comparison only. It works offline with the Python standard library. Return the technical, fundamental, flow, macro, news and quantitative evidence to the host, followed by the risk veto and independent critique. Use numerical instrument IDs to resolve duplicate names. Keep RESEARCH_ONLY_NO_TRADE and ABSTAIN. Never turn a score, headline or price limit into an order.
 
-The historical audit uses 799 snapshot IDs through the 2026-12-29 15:50:46 Tehran post-session snapshot. Distinguish 731 priced rows from 68 older observations. A duplicate name needs the numerical ID. Report the actual base and combined stress comparisons from the validated report. Present the actual as-of times, open marks, realized results, sensitivity to corporate actions and the prior model on equal terms. Highlight the negative closed-book P&L, zero verified executions and missing forward evidence. For current observations use only fresh, timestamped public evidence. A saved report is not today's signal. The user may run scripts/paper080.py with a local journal, as documented in references/PAPER-PROTOCOL.md. Do not schedule anything automatically.
+The historical audit uses 799 snapshot IDs through the latest validated report timestamp. Read the actual priced and older counts from that report; do not infer halt status from a stale row. A duplicate name needs the numerical ID. Report the actual base and combined stress comparisons from the validated report. Present the actual as-of times, open marks, realized results, sensitivity to corporate actions and the prior model on equal terms. Highlight the actual closed-book P&L in the two-observation proxy, zero verified executions and missing forward evidence. For current observations use only fresh, timestamped public evidence. A saved report is not today's signal. The user may run scripts/paper080.py with a local journal, as documented in references/PAPER-PROTOCOL.md. Do not schedule anything automatically.
 
 Use scripts/codal070.py with original dynamic HTML and a Jalali cutoff for supported statements. Require distinct periods, explicit units, matching issuer, filing ID and scope. For sensitivity to FX, oil, gold and floating debt, run scripts/macro070.py only on supplied exposures. Never pass the synthetic example off as issuer data. Headlines and retail concentration are review prompts. They do not support allegations of manipulation or causal claims.
 
@@ -32,10 +32,10 @@ For v0.8, the documented profile was selected retrospectively. Treat any new ses
 The five-stock direction model and its tests are historical diagnostics. Do not transfer their accuracy to 799 IDs. Use references/PAPER-PROTOCOL.md for future observations. Report point-in-time limitations, study date and missing evidence in Persian when speaking to Persian users.
 
 
-## 0.9.1 research evaluation
+## 0.9.2 research evaluation
 
-Use review090.py only with a validated market-report-v0.9.1.json. Read status, calibration, current timestamp, missing fields, matched stress and independent-execution limitations. All outputs remain research-only. The older 0.8 snapshot is a separate historical report. Do not invent a probability, price target, fundamentals or live signal. Distinguish unusual flow patterns from actual beneficial ownership; never claim manipulation from these patterns. No external model credentials. 
+Use review090.py only with a validated market-report-v0.9.2.json. Read status, calibration, current timestamp, missing fields, matched stress and independent-execution limitations. All outputs remain research-only. The older 0.8 snapshot is a separate historical report. Do not invent a probability, price target, fundamentals or live signal. Distinguish unusual flow patterns from actual beneficial ownership; never claim manipulation from these patterns. No external model credentials. 
 
-Use python scripts/review090.py references/market-report-v0.9.1.json --symbol NAME_OR_ID for the validated research release.
+Use python scripts/review090.py references/market-report-v0.9.2.json --symbol NAME_OR_ID for the validated research release.
 
-Use python scripts/review090.py references/market-report-v0.9.1.json --symbol NAME_OR_ID for the validated research release.
+Prospective research: scripts/forward092.py freeze REPORT JOURNAL only accepts a fresh completed-session report; score requires independently verified next trading session. Never backdate a forecast or claim a verified fill. The pinned historical refit remains separate from fresh paper monitoring.
