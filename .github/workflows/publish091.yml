@@ -1,0 +1,50 @@
+name: Publish validated IranMarketLab 0.9.1
+on:
+  push:
+    branches: ['publish/v0.9.1']
+    paths: ['.github/workflows/publish091.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify the already successful regression and exact artifacts
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/52522509914 --jq .conclusion)" = success
+          test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/52522509914 --jq .head_sha)" = 3584e5b42e9338157616c8b688be32eaaffb0123
+          test "$(gh api repos/$GITHUB_REPOSITORY/actions/artifacts/18144608112 --jq .digest)" = sha256:cd504fd167fefac21fd7979a60f8aba9a25238e1a00e6954ba7653466eea2286
+          mkdir -p "$RUNNER_TEMP/release091"
+          gh run download 52522509914 --name iranmarketlab-091-validated-draft --dir "$RUNNER_TEMP/release091"
+          cd "$RUNNER_TEMP/release091"
+          sha256sum -c SHA256SUMS-v0.9.1.txt
+          unzip -q IranMarketLab-v0.9.1.zip -d "$RUNNER_TEMP/project091"
+          unzip -q IranMarketLab-Agent-Skill-v0.9.1.zip -d "$RUNNER_TEMP/skill091"
+          python3 -S "$RUNNER_TEMP/skill091/iran-market-research/scripts/review090.py" "$RUNNER_TEMP/skill091/iran-market-research/references/market-report-v0.9.1.json" --symbol فولاد > /dev/null
+      - name: Commit only validated source and generated evidence, publish release
+        run: |
+          set -euo pipefail
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = 8376a2a0cb9fb6e9adfe50081d3d38948d1f50f6
+          if gh release view v0.9.1 >/dev/null 2>&1; then echo 'Release already exists'; exit 1; fi
+          git checkout --detach 3584e5b42e9338157616c8b688be32eaaffb0123
+          proj="$RUNNER_TEMP/project091/IranMarketLab"
+          cp "$proj/README.md" "$proj/CHANGELOG.md" "$proj/MARKET-REPORT-0.9.1.md" .
+          cp "$proj/examples/"*v0.9.1.json examples/
+          cp -a "$proj/skills/iran-market-research/." skills/iran-market-research/
+          cmp examples/market-report-v0.9.1.json "$RUNNER_TEMP/release091/market-report-v0.9.1.json"
+          python3 -S review090.py examples/market-report-v0.9.1.json --symbol فولاد > /dev/null
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md CHANGELOG.md MARKET-REPORT-0.9.1.md examples/*v0.9.1.json skills/iran-market-research
+          git commit -m "Publish validated 0.9.1 bugfix evidence (162 tests, 799 IDs)"
+          git push origin HEAD:main
+          gh release create v0.9.1 "$RUNNER_TEMP/release091/"* --target "$(git rev-parse HEAD)" --title "IranMarketLab v0.9.1 - bug fixes" --notes-file MARKET-REPORT-0.9.1.md --latest
+          gh release view v0.9.1 --json tagName,url,assets
