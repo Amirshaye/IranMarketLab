@@ -7,7 +7,10 @@ import json
 import numpy as np
 from run095 import (collect,choose,route,evaluate_all,screening,per_security,CORE,
                     load_report,Control,differences,independent,Basket,view,metrics,
-                    improved,LATE_REVISION,LATE_TIME,EXPECTED,REVISION)
+                    improved,EXPECTED,REVISION)
+from run092 import mc100
+LATE_REVISION='028fa87ace356fac40459f3f4565223845955e82'
+LATE_TIME='2026-12-29T23:55:47+03:30'
 from selection080 import evaluate,scenarios
 
 def bounded(ids,secondary,span):
@@ -62,6 +65,19 @@ def stress(m,g):
         steps[name]=[t['return'],t['drawdown'],t['entries'],t['realized_including_partial_irr'],t['unrealized_irr']]
     return steps,t
 
+def confirmation(model,guard,span):
+    # A request delayed one session must survive a second plan. Use yesterday only.
+    ranks=[]
+    prev={}
+    for i,ids in enumerate(model.order['industry']):
+        if not i or guard.ctx.stress[i] or guard.base.regime[i]<0:
+            ranks.append(ids)
+        else:
+            penalty=np.array([min(1.,prev.get(int(j),20)/20.) for j in ids])
+            ranks.append(ids[np.argsort(np.arange(len(ids))+span*penalty,kind='stable')])
+        prev={int(j):r for r,j in enumerate(ids[:20])}
+    return replace(model,order={**model.order,'industry':ranks})
+
 def select(models):
     trials={}
     for label,(m,g) in models.items():
@@ -107,6 +123,8 @@ def run(folder,dest,late=False):
         for fraction in (0,.75,1.):
             if span or fraction:
                 models[f's{span}f{fraction}']=(current,Capacity(guard,fraction))
+    for span in (2,4,8):
+        models['confirm'+str(span)]=(confirmation(model,guard,span),guard)
     label,scores,trials=select(models)
     print('TRAIN096',label,scores,flush=True)
     m,g=models[label]
@@ -114,12 +132,14 @@ def run(folder,dest,late=False):
     if result['mc']['paths']!=100000 or result['stress']['strict']['entries']!=0:raise ValueError('Invalid replay')
     candidate=view(result)
     paired=differences(ref_trace,trace)
-    stairs={};changes={}
+    stairs={};changes={};stress_mc={}
     for name,(mo,go) in [('baseline',(model,guard)),('signal_only',(alt,guard)),('tail_only',(model,Basket(guard,ret))),
                          ('full',(alt,Basket(guard,ret))),('candidate',(m,g))]:
         stairs[name],t=stress(mo,go)
         expected=candidate if name=='candidate' else prior[name]
         if metrics(t)!=expected['combined']:raise ValueError('Stress mismatch '+name)
+        if name in ('candidate','baseline','full'):
+            stress_mc[name]=mc100(t['path'])
         if name=='baseline':anchor=t
         else:changes[name]=attribution(z,anchor,t)
     print('DIAG096',json.dumps([stairs,changes],ensure_ascii=False),flush=True)
@@ -132,12 +152,15 @@ def run(folder,dest,late=False):
                  mc_drawdown=candidate['mc']['dd_beyond_10_share']<=baseline['mc']['dd_beyond_10_share'],
                  book_realized_positive=candidate['book']['realized_including_partial_irr']>0,
                  paired_positive=paired['paired']['interval95_bp'][0]>0,independent_forward=False)
-    summary=dict(version='0.9.6-rc1',decision='ABSTAIN',promoted=False,snapshot=snap,selected=label,
+    for key in ('loss_share','dd_beyond_10_share'):
+        gates['stress_'+key]=stress_mc['candidate'][key]<=stress_mc['baseline'][key]
+    summary=dict(stress_mc=stress_mc,version='0.9.6-rc2',decision='ABSTAIN',promoted=False,snapshot=snap,selected=label,
         training_scores=scores,checks=gates,baseline=baseline,candidate=candidate,paired=paired,
         stress_steps=stairs,attribution=changes,coverage=len(rows))
     dest.mkdir(exist_ok=True,parents=True)
     for name,obj in [('summary',summary),('audit',dict(summary,per_security=rows,details=result,training=trials))]:
         (dest/(name+'.json')).write_text(json.dumps(obj,ensure_ascii=False,allow_nan=False,indent=2),encoding='utf-8')
+    print('STRESS096 '+json.dumps(stress_mc))
     print('RESULT096 '+json.dumps(summary,ensure_ascii=False,allow_nan=False))
 if __name__=='__main__':
     import argparse

@@ -39,3 +39,16 @@ class RepairTests(unittest.TestCase):
         self.assertEqual(pnl(z,t)['1'],4)
         t['unrealized_irr']=3
         with self.assertRaises(ArithmeticError):pnl(z,t)
+
+    def test_confirmation_uses_previous_close(self):
+        from run096 import confirmation
+        model=make_dataclass('Model',['order'])
+        a=np.array([2,1,0])
+        b=np.array([3,2,1,0])
+        g=SimpleNamespace(ctx=SimpleNamespace(stress=[0,0,1]),base=SimpleNamespace(regime=[1]*3))
+        z=model(dict(industry=[a,b,b],renewal=[a,b,b]))
+        m=confirmation(z,g,4)
+        self.assertIs(m.order['industry'][0],a)
+        self.assertEqual(m.order['industry'][1][0],2)
+        self.assertIs(m.order['industry'][2],b)
+        self.assertIs(m.order['renewal'],z.order['renewal'])
