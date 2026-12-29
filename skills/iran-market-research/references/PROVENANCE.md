@@ -1,3 +1,33 @@
+# Reproducing 0.8.0
+
+The published JSON and the report reader are standalone. No API, credentials or network calls are involved in offline analysis. The optional full refit uses local copies of the following third-party files, which are not redistributed. Use the exact versions where available. Releases called latest can move. A different database is rejected to protect universe identity.
+
+| Local path | Public source and scope |
+|---|---|
+| tse.sqlite | [Tehran Stocks snapshot](https://github.com/ghodsizadeh/tehran-stocks/releases/tag/data-latest) through 2026-12-15. The exact uncompressed SHA-256 is 5baf6e5341248bfde6a0e1b6d92fc1c6dd8e54d40602121886096003566d9e16. See the archive command below. |
+| prior.zip | [December 28 close](https://codeload.github.com/alitamizi/tse-data/zip/ad17aa69af3cc2abddda27c4c3fc9cc678b8d97b) |
+| morning.zip | [December 29, 09:38:29 Tehran](https://codeload.github.com/alitamizi/tse-data/zip/5078a46e6ccfa9e32e85ad2aece88bdace2e573f). Historical daily records, client types and books. |
+| close29.zip | [December 29, 15:04:14 Tehran](https://codeload.github.com/alitamizi/tse-data/zip/9cf1bc183f28f4e0168609b2040d0a41b8821af5). The post-session snapshot supersedes the opening-day observations. |
+| core.db | [Secondary Codal archive](https://github.com/naser0931/codal-dashboard/blob/763c14f74dfb26d6b420a9d20788adb76c1ae37e/database/codal_core_v2.db). Save the raw SQLite file. SHA-256 5abf287facedeec16fb8314cbe48a53c7f00c1d3ac6c44614ec7190dc52295a1. |
+| statements/1612323/ | Save the two original archived HTML sheets [income](https://raw.githubusercontent.com/sepehr071/codal-mcp/ace3e81db645b3ca003cfa4aa7838d579e6ec065/tests/fixtures/decision_1612323.html) and [balance](https://raw.githubusercontent.com/sepehr071/codal-mcp/ace3e81db645b3ca003cfa4aa7838d579e6ec065/tests/fixtures/decision_1612323_sheet0.html) here. The filing for فولاد is standalone and unaudited. |
+
+~~~sh
+python -m pip install -r requirements-080.txt
+python archive.py decompress tse.sqlite.zst tse.sqlite --compressed-sha b3dd903c31670ac2d74ab3e4899a7aa67da56868c77115987fbd823a80ba80fd --sqlite-sha 5baf6e5341248bfde6a0e1b6d92fc1c6dd8e54d40602121886096003566d9e16
+python run080.py tse.sqlite prior.zip morning.zip close29.zip core.db output --filings statements --workers 3
+python -S review080.py output/market-report-v0.8.0.json --symbol فولاد
+~~~
+
+Local training was tested on Linux, Python 3.12, NumPy 2.3.5, scikit-learn 1.8.0 and the CPU boosters listed in requirements-080.txt. The ZIP fingerprints in data070.py accept a matching commit and sorted member digests when the archive prefix changes. Source and model version details are also in the JSON. Hardware and library differences may change floating point rounding.
+
+Inputs span 2015-01-03 to 2026-12-29. The 799 IDs form a fixed snapshot with survivor and industry-classification bias. Each annual fold excludes labels crossing its training boundary. The warning model has a five-session horizon and a separate purge. The 20-session ranking models are local. The prior strategy supplies lagged exit outcomes. Flow and valuation comparisons exclude the issuer. Only publication dates earlier than the session qualify. Sales and statement growth expire after 75 and 130 days respectively. EPS from the public tape is a separate observation. The Codal sales archive has no active sales growth values on the last day.
+
+Selection is retrospective. The JSON contains the 48 candidate variants, the separate 18-profile 2023–24 selection, removal tests, 10,000 paired bootstrap replicates and 50,000 resampled paths for each base scenario. The earlier model was rerun through the same close. The daily opening proxy uses realized volume and one-price days as ex-post fill constraints. It cannot establish queue priority. The separate book experiment uses the first observation from 09:05 to 09:20 and the next observation at least 30 seconds later, within ten minutes and by 09:30. A missing or invalid observation blocks a fill.
+
+For optional original monetary evidence, add --terms DIRECTORY to the refit. Each reviewed static Codal HTML table needs a matching JSON sidecar with ins_code, effective (ISO day), tracing, url, document_sha256, kind, unit (IRR), zero-based table, label_column, value_column and labels. For dividend, map dividend to the exact row label. For capital, map bonus_percent, cash_percent and, when paid rights exist, subscription. Use one record per kind and event. The URL and tracing must match a prior archived announcement for a unique issuer. The theoretical price must agree within one rial. Direct Codal access failed during this run. No original monetary event amounts qualified. The action audit and the documentary sensitivity never credit unverified payouts. Base returns instead assume fractional reinvestment of reference changes. No time-to-payment or rights-sale model is established.
+
+Older version-specific inputs and results follow for reproducibility.
+
 # v0.7.0 reproducibility
 
 The offline report and eight research views run without an API key or internet. The full experiment reads local files. It was run on Linux with Python 3.12, NumPy 2.3.5, XGBoost CPU 3.5.0, LightGBM 4.7.0 and CatBoost 1.2.10. Optional online adapters for older commands stay separate. Use only data you are entitled to access. No raw vendor dump is bundled.

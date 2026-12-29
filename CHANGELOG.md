@@ -1,3 +1,11 @@
+# v0.8.0 — 2026-12-29 close
+
+- Replayed both versions across the same 799 IDs and 896 sessions. Published all 48 exploratory profiles, liquidity constraints, stress cases and 50,000 resampled paths per version.
+- Added two-stage profit sales, residual risk accounting, a priority override for hard exits, current market warnings, correlation limits, peer flow, regime ranking and closed-loss feedback.
+- Added publication-aware sales growth, industry valuation and original-action reconciliation with a separate 4,617-event audit.
+- Added a standard-library review command and a separately frozen paper journal. All 147 local tests passed.
+- The stress case improved. Base return and win rate declined. No prospective superiority, verified fills or live deployment.
+
 # v0.7.0 — dated 799-ID replay and local research
 
 - Added local three-model walk-forward training, historical failure weighting, conditional buy/sell queue risk, sector rotation and retail flow.

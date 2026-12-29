@@ -123,8 +123,30 @@ test_book_and_exits (test_v070.RealReport.test_book_and_exits) ... ok
 test_eight_views (test_v070.RealReport.test_eight_views) ... ok
 test_fold_boundary_and_ablation (test_v070.RealReport.test_fold_boundary_and_ablation) ... ok
 test_forward_inputs_and_exits (test_v070.RealReport.test_forward_inputs_and_exits) ... ok
+test_cash_and_remaining_lot_reconcile (test_v080.Controls.test_cash_and_remaining_lot_reconcile) ... ok
+test_correlation_observed_pairs_only (test_v080.Controls.test_correlation_observed_pairs_only) ... ok
+test_guard_cannot_be_disabled (test_v080.Controls.test_guard_cannot_be_disabled) ... ok
+test_loss_learning_only_after_exit (test_v080.Controls.test_loss_learning_only_after_exit) ... ok
+test_own_flow_excluded (test_v080.Controls.test_own_flow_excluded) ... ok
+test_prior_stop_overrides_pending_stage (test_v080.Controls.test_prior_stop_overrides_pending_stage) ... ok
+test_risk_contraction (test_v080.Controls.test_risk_contraction) ... ok
+test_stages_do_not_replace_loss (test_v080.Controls.test_stages_do_not_replace_loss) ... ok
+test_calendar (test_v080.Evidence.test_calendar) ... ok
+test_follow_through (test_v080.Evidence.test_follow_through) ... ok
+test_paid_free_and_dps (test_v080.Evidence.test_paid_free_and_dps) ... ok
+test_publication_and_expiry (test_v080.Evidence.test_publication_and_expiry) ... ok
+test_reject_ambiguous (test_v080.Evidence.test_reject_ambiguous) ... ok
+test_extension_retains_missing_observations (test_v080.Published.test_extension_retains_missing_observations) ... ok
+test_frozen_coverage (test_v080.Published.test_frozen_coverage) ... ok
+test_id_collision (test_v080.Published.test_id_collision) ... ok
+test_no_backdated_paper_sessions (test_v080.Published.test_no_backdated_paper_sessions) ... ok
+test_paper_configuration_frozen (test_v080.Published.test_paper_configuration_frozen) ... ok
+test_reject_target_or_path_tampering (test_v080.Published.test_reject_target_or_path_tampering) ... ok
+test_stale_price_cannot_be_reused (test_v080.Published.test_stale_price_cannot_be_reused) ... ok
+test_stress_accounting (test_v080.Published.test_stress_accounting) ... ok
+test_ticker_resolution_and_abstention (test_v080.Published.test_ticker_resolution_and_abstention) ... ok
 
 ----------------------------------------------------------------------
-Ran 125 tests in 0.894s
+Ran 147 tests in 1.074s
 
 OK

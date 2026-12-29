@@ -150,6 +150,12 @@ class Position:
     exit_reason: str = ''
     entered: int = -1
     initial_atr: float = 0.
+    # Carried partial sales do not erase original debit, highs or review date.
+    remaining_basis: float = 0.
+    scale_left: float = 0.
+    stage: int = 0
+    residual_peak: float = 1.
+    unresolved: int = 0
 
 
 def summarize(path):
@@ -193,6 +199,9 @@ def plan(z,i,rule,positions,nav,cash,risk,paused,policy=None,overlay=None):
     budget = min(cash,max(0.,nav*(z.exposure[i] if risk and not core else policy['target_exposure'])-invested))
     sectors = Counter(z.p.sectors[j] for j in positions)
     names = {z.p.names[j] for j in positions}
+    enhanced = getattr(overlay,'enhanced',False)
+    if enhanced:
+        budget=min(budget,max(0.,nav*overlay.target(i)-invested))
     choices = []
     for idx in z.order[rule][i]:
         if free<=0 or budget<policy['min_order_irr']:
@@ -205,7 +214,9 @@ def plan(z,i,rule,positions,nav,cash,risk,paused,policy=None,overlay=None):
         if overlay is not None:
             alloc = min(alloc,nav*overlay.weight(i,j))
         cap = int(z.adv[i,j]*policy['participation'])
-        if overlay is not None and cap*z.p.bars[i,j,4]<alloc*overlay.min_fraction:
+        if enhanced and alloc>0 and cap*z.p.bars[i,j,4]>=minimum(z,j,policy):
+            alloc*=overlay.diversify(i,j,list(positions)+[v[0] for v in choices])
+        if overlay is not None and cap*z.p.bars[i,j,4]<alloc*(overlay.floor(i) if enhanced else overlay.min_fraction):
             continue
         if min(cap*z.p.bars[i,j,4],alloc)<minimum(z,j,policy):
             continue
@@ -231,6 +242,13 @@ def simulate(z,rule,hold,start,end,cost=BASE_COST,strict=False,*,risk=True,
     cash = nav = peak = float(policy['capital_irr'] if capital is None else capital)
     if not math.isfinite(cash) or cash<=0:
         raise ValueError('Bad capital')
+    initial = cash
+    enhanced = getattr(overlay,'enhanced',False)
+    if enhanced and (not core or not risk or rule!='industry' or hold!=240):
+        raise ValueError('All legacy exit controls are mandatory')
+    scale_fills=scale_wait=scale_requests=scale_overrides=0
+    sale_pnl=scale_pnl=0.
+    sale_log=[]
     half = cost/2
     positions, closed, path, exposure, audit = {}, [], [], [], []
     blocked, exits, by_id = Counter(), Counter(), Counter()
@@ -253,6 +271,11 @@ def simulate(z,rule,hold,start,end,cost=BASE_COST,strict=False,*,risk=True,
         obs=books.get(str(days[i]),{}).get('quotes',{}).get(z.p.ids[j])
         if obs is None:
             return 'missing_book',0.,0
+        if 'stats' in books.get(str(days[i]),{}):
+            if side not in obs:
+                return obs['status'],0.,0
+            px,qty=obs[side]
+            return '',float(px),int(qty)
         if obs['status']!='two_sided':
             return obs['status'],0.,0
         field='ask' if side=='buy' else 'bid'
@@ -296,6 +319,16 @@ def simulate(z,rule,hold,start,end,cost=BASE_COST,strict=False,*,risk=True,
                     pos.due = i+hold
                 else:
                     pos.exit_reason = 'time' 
+            if enhanced:
+                if pos.exit_reason:
+                    if pos.scale_left>0:
+                        scale_overrides+=1
+                    pos.scale_left=0.
+                elif pos.scale_left<=0:
+                    pos.scale_left=overlay.scale(prior,j,pos,half)
+                    if pos.scale_left>0:
+                        scale_requests+=1
+                        pos.stage+=1
         choices = plan(z,prior,rule,positions,nav,cash,risk,circuit,policy,overlay)
         if lag:
             old, pending = pending, choices
@@ -311,19 +344,26 @@ def simulate(z,rule,hold,start,end,cost=BASE_COST,strict=False,*,risk=True,
                 events += 1
                 extreme += int(factor>10 or factor<.5)
                 matched += int(z.matched[i,j])
+                pos.unresolved += int(not z.matched[i,j])
                 if basis=='reference' or (basis=='matched' and z.matched[i,j]):
                     # Synthetic fractional reinvestment. Never represented as issued shares.
                     pos.qty *= factor
-            if not pos.exit_reason:
+                    pos.scale_left *= factor
+            scaling=not pos.exit_reason and pos.scale_left>0
+            if not pos.exit_reason and not scaling:
                 continue
             why,px,available = execution(i,j,'sell')
             if why:
+                if scaling:
+                    scale_wait+=1
                 blocked['sell_'+why] += 1
                 forced_wait += 1
                 continue
             cap = min(int(z.adv[prior,j]*policy['participation']),available)
-            q = min(pos.qty,cap)
+            q = min(pos.qty,cap,pos.scale_left if scaling else pos.qty)
             if q<=0:
+                if scaling:
+                    scale_wait+=1
                 blocked['sell_size'] += 1
                 forced_wait += 1
                 continue
@@ -331,13 +371,25 @@ def simulate(z,rule,hold,start,end,cost=BASE_COST,strict=False,*,risk=True,
             costs += amount*half
             cash += amount*(1-half)
             pos.proceeds += amount*(1-half)
+            sold_basis=pos.remaining_basis*(q/pos.qty)
+            realized=amount*(1-half)-sold_basis
+            sale_pnl+=realized
+            pos.remaining_basis-=sold_basis
+            if scaling:
+                scale_fills+=1
+                scale_pnl+=realized
+                pos.scale_left=max(0.,pos.scale_left-q)
+                if pos.scale_left<1e-9:
+                    pos.scale_left=0.
+            if trace:
+                sale_log.append((str(days[i]),j,q,px,realized,'stage_'+str(pos.stage) if scaling else pos.exit_reason))
             pos.qty -= q
             if pos.qty<=1.e-10:
                 closed.append(pos.proceeds/pos.cost-1)
                 ledger.append((pos.entered,i,j,pos.proceeds-pos.cost,pos.exit_reason))
                 exits[pos.exit_reason] += 1
                 del positions[j]
-            else:
+            elif not scaling or pos.scale_left>0:
                 partial += 1
         for j,budget,cap in choices:
             attempts += 1
@@ -352,7 +404,7 @@ def simulate(z,rule,hold,start,end,cost=BASE_COST,strict=False,*,risk=True,
             debit = q*px*(1+half)
             cash -= debit
             costs += q*px*half
-            positions[j] = Position(q,debit,i+hold,px,debit,i,entered=i,
+            positions[j] = Position(q,debit,i+hold,px,debit,i,entered=i,remaining_basis=debit,
                                     initial_atr=float(overlay.atr[prior,j]) if overlay is not None else 0.)
             by_id[j] += 1
         if cash<-.0001 or len(positions)>policy['max_positions']:
@@ -362,6 +414,8 @@ def simulate(z,rule,hold,start,end,cost=BASE_COST,strict=False,*,risk=True,
                 pos.mark = float(bars[i,j,4])
                 pos.last_seen = i
             pos.high = max(pos.high,pos.qty*pos.mark*(1-half)+pos.proceeds)
+            if enhanced and pos.remaining_basis>0:
+                pos.residual_peak=max(pos.residual_peak,pos.qty*pos.mark*(1-half)/pos.remaining_basis)
         marked = sum(x.qty*x.mark*(1-half) for x in positions.values())
         nxt = cash+marked
         if i==ix[-1]:
@@ -388,7 +442,19 @@ def simulate(z,rule,hold,start,end,cost=BASE_COST,strict=False,*,risk=True,
     losses = -sum(min(0,x[3]) for x in ledger)
     result.update(profit_factor_closed=wins/losses if losses>0 else None,
                   closed_pnl_irr=round(wins-losses,2))
+    mark_pnl=sum(p.qty*p.mark*(1-half)*(1-terminal_haircut)-p.remaining_basis for p in positions.values())
+    if not math.isclose(nav-initial,sale_pnl+mark_pnl,rel_tol=1e-9,abs_tol=.05):
+        raise ArithmeticError('Sale and remaining lot P&L mismatch')
+    result.update(realized_including_partial_irr=round(sale_pnl,2),unrealized_irr=round(mark_pnl,2),
+          scale_requests=scale_requests,scale_fills=scale_fills,scale_waits=scale_wait,
+          scale_pnl_irr=round(scale_pnl,2),scale_overrides=scale_overrides,
+          pending_scale=sum(x.scale_left>0 for x in positions.values()))
     if trace:
+        result.update(sales=sale_log,holdings=[dict(ins_code=z.p.ids[j],symbol=z.p.names[j],
+          entered=str(days[v.entered]),stage=v.stage,pending=v.exit_reason,unmatched=v.unresolved,
+          marked_irr=round(v.qty*v.mark*(1-half),2),remaining_basis_irr=round(v.remaining_basis,2),
+          unrealized_irr=round(v.qty*v.mark*(1-half)*(1-terminal_haircut)-v.remaining_basis,2))
+          for j,v in positions.items()])
         result.update(ledger=ledger,path=path,orders=audit,per_id=dict(by_id),exposure=exposure)
     return result
 
@@ -507,7 +573,7 @@ def per_security(z,rows,rule,hold,core=False,overlay=None):
 
 
 def compact(sim):
-    return {k:v for k,v in sim.items() if k not in ('path','per_id','orders','exposure','ledger')}
+    return {k:v for k,v in sim.items() if k not in ('path','per_id','orders','exposure','ledger','sales','holdings')}
 
 
 def gate(report):

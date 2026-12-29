@@ -1,0 +1,9 @@
+# Python 3.12, local full-evaluation profile. No model key or data provider login.
+numpy==2.3.5
+scipy>=1.12,<2
+scikit-learn==1.8.0
+xgboost-cpu==3.5.0; sys_platform == "linux" and platform_machine == "x86_64"
+xgboost==3.5.0; sys_platform != "linux" or platform_machine != "x86_64"
+lightgbm==4.7.0
+catboost==1.2.10
+zstandard>=0.23,<1

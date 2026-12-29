@@ -1,3 +1,17 @@
+# Local paper journal for 0.8.0
+
+The full project accepts a local post-session ZIP from the same public market archive after 14:00 Tehran and within 15 minutes of its synchronized timestamp. Use only sessions after December 29, 2026. The current post-close file must contain the whole 799-ID snapshot. At least 400 valid trades are required. An older snapshot, a repeated date or a changed profile is rejected. The journal reads only market records. Keep it private and preserve a separate copy of the last digest.
+
+~~~sh
+python paper080.py examples/market-report-v0.8.0.json paper080.sqlite close new-session.zip
+python paper080.py examples/market-report-v0.8.0.json paper080.sqlite status
+python paper080.py examples/market-report-v0.8.0.json paper080.sqlite shadow tse.sqlite prior.zip morning.zip close29.zip core.db --filings statements
+~~~
+
+Repeat close with a fresh ZIP each trading day. Shadow begins both paper portfolios in cash using the same post-study sessions, frozen ranking profile and previous session signals. It requires the historical files listed in PROVENANCE.md. Missing quotes cannot fill. It retains the opening observations and the two-snapshot execution check separately. Missing days distort the calendar. Only the recorded dates enter the replay. It uses conservative matched adjustments and extends the last trained models, with no new annual fit and no automatic switch to live use. EPS is updated from recorded days. Other filing inputs remain frozen or expire.
+
+The source tape is checked after the session. This is a local retrospective paper comparison, with zero independently verified trades. No future paper results are included in the release. No order, schedule, authentication or network request is performed. Do not use an old journal with the new version.
+
 # Local recording for 0.7.0
 
 Supply a dated public tape ZIP or a local latest.csv with the matching meta.json from the same capture. Run these commands locally with the full project and dependencies. The clock must be accurate. The bundled historical report cannot substitute for a new tape.
