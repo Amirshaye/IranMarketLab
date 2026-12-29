@@ -1,5 +1,8 @@
 name: IranMarketLab 0.9 research validation
 on:
+  push:
+    branches: ['research/v0.9.0']
+    paths: ['run090.py','strategy090.py','tests/test_v090.py','.github/workflows/research090.yml']
   workflow_dispatch:
 permissions:
   contents: read

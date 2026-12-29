@@ -30,3 +30,8 @@ For v0.8, the documented profile was selected retrospectively. Treat any new ses
 ## Legacy model
 
 The five-stock direction model and its tests are historical diagnostics. Do not transfer their accuracy to 799 IDs. Use references/PAPER-PROTOCOL.md for future observations. Report point-in-time limitations, study date and missing evidence in Persian when speaking to Persian users.
+
+
+## 0.9.0 candidate evaluation
+
+Use review090.py only with a validated market-report-v0.9.0.json. Read status, calibration, current timestamp, missing fields, matched stress and independent-execution limitations. All outputs remain research-only. The older 0.8 snapshot is a separate historical report. Do not invent a probability, price target, fundamentals or live signal. Distinguish unusual flow patterns from actual beneficial ownership; never claim manipulation from these patterns. No external model credentials. 
