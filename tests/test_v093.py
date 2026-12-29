@@ -25,5 +25,7 @@ class LiquidityTests(unittest.TestCase):
         g.cut=.5
         with patch.object(Guard,'weight',return_value=.02):
             self.assertEqual(g.weight(0,0),.02)
-            self.assertEqual(g.weight(1,0),.01)
-            self.assertEqual(g.weight(2,0),0.)
+            self.assertAlmostEqual(g.weight(1,0),.0145)
+            self.assertAlmostEqual(g.weight(2,0),.01575)
+        g.ctx.stress=[0,0,0]
+        self.assertEqual(g.weight(2,0),.02)

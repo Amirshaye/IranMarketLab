@@ -27,9 +27,9 @@ class EntryGuard(Guard):
     def weight(self,i,j):
         w=super().weight(i,j)
         value=self.liq[i,j]
-        if not np.isfinite(value) or value<.5:return 0.
+        if not np.isfinite(value):return 0.
         stress=self.ctx.stress[i]
-        penalty=max(1-value,stress/2 if stress else 0.)
+        penalty=(stress/2)*(.5+.5*(1-value))
         return w*(1-self.cut*penalty)
 
 def variant(model,guard,liq,shift,cut):
@@ -66,8 +66,8 @@ def run(folder,dest):
     if z.p.stats['final_snapshot']!=old['snapshot']:raise ValueError('Snapshot mismatch')
     liq=liquidity(z)
     trials=[]
-    for shift in (0.,4.,10.):
-        for cut in (0.,.25,.5):
+    for shift in (0.,):
+        for cut in (.15,.30,.45):
             m,g=variant(model,guard,liq,shift,cut)
             score,rows=development(m,g)
             trials.append(dict(shift=shift,cut=cut,score=score,rows=rows))
@@ -87,7 +87,9 @@ def run(folder,dest):
     gates={k:b[k]['return']>a[k]['return'] and b[k]['drawdown']>=a[k]['drawdown'] for k in ('base','combined','temporal','temporal_stress')}
     gates['book_realized_positive']=b['book']['realized_including_partial_irr']>0
     gates['independent_forward']=False
-    summary=dict(version='0.9.3-rc1',status='RESEARCH_ONLY_NO_TRADE',decision='ABSTAIN',promoted=False,
+    # Retain the incumbent automatically if any historical risk/return check fails.
+    research_selection='candidate' if all(gates[k] for k in ('base','combined','temporal','temporal_stress')) and gates['book_realized_positive'] else 'baseline'
+    summary=dict(research_selection=research_selection,version='0.9.3-rc2',status='RESEARCH_ONLY_NO_TRADE',decision='ABSTAIN',promoted=False,
         snapshot=old['snapshot'],baseline=a,candidate=b,policy=CORE,checks=gates,parameters={k:best[k] for k in ('shift','cut')})
     dest.mkdir(exist_ok=True,parents=True)
     for name,obj in [('summary',summary),('audit',dict(summary,trials=trials,per_security=rows,details=result))]:
