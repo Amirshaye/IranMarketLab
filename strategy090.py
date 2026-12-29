@@ -26,9 +26,11 @@ def features090(z,x,rates,ctx,q):
     return np.concatenate([x,np.stack(extra,axis=-1,dtype=np.float32)],axis=-1)
 
 def partitions(days,h,year):
+    if h not in HORIZONS or year not in range(2023,2027) or len(days)<2 or np.any(days[1:]<=days[:-1]):
+        raise ValueError('Invalid horizon or chronological dates')
     first=int(np.searchsorted(days,str(year)))-1
     end=int(np.searchsorted(days,str(year+1)))-1
-    if year==2026: end=len(days)
+    if year==2026 and str(days[-1])<'2027': end=len(days)
     cal=first-100
     if cal-h<80 or end<=first: raise ValueError('Insufficient chronology')
     return slice(0,cal-h),slice(cal,first-h),slice(first,end)
@@ -40,6 +42,9 @@ def sample_rows(y,sl,seed,cap):
 
 def calibrate(raw,y):
     # Equal-frequency bins on past calibration predictions. Shrink toward past base rate.
+    raw=np.asarray(raw,float);y=np.asarray(y,float)
+    if raw.ndim!=1 or y.shape!=raw.shape or not len(raw) or not np.isfinite(raw).all() or not np.isfinite(y).all() or np.any((raw<0)|(raw>1)):
+        raise ValueError('Invalid calibration inputs')
     bounds=np.unique(np.quantile(raw,np.linspace(0,1,11)[1:-1]))
     bins=np.searchsorted(bounds,raw)
     prior=float(np.mean(y>0))
