@@ -74,18 +74,25 @@ def improved(a,b):
 def metrics(result):
     return {k:result[k] for k in ('return','drawdown','completed','open_positions','win_rate','realized_including_partial_irr','unrealized_irr')}
 
-def run(folder,dest):
+LATE_REVISION='91b0ee1fbc82793c9ad67a1253dd761290d2df1a'
+LATE_TIME='2026-12-29T23:03:07+03:30'
+
+def run(folder,dest,late=False):
+    revision,stamp=(LATE_REVISION,LATE_TIME) if late else (REVISION,EXPECTED)
     old=load_report(Path(__file__).parent/'examples/market-report-v0.9.2.json')
     args=SimpleNamespace(sqlite=folder/'tse.sqlite',prior=folder/'prior.zip',morning=folder/'morning.zip',
         latest=folder/'latest.zip',monthly=folder/'core.db',filings=folder/'statements',workers=3,
-        revision=REVISION,as_of=EXPECTED,previous_day='2026-12-28')
+        revision=revision,as_of=stamp,previous_day='2026-12-28')
     z,base,legacy,previous,lim,x,pred,cal,books,depth,*_=collect(args)
     profile,_=choose(previous,lim,x,pred)
     model,guard=route(previous,lim,x,pred,profile)
     ref,ref_trace=evaluate_all(model,guard,depth)
     if ref['path']!=old['paths']['v090'] or ref['mc']!=old['comparison']['v090']['mc'] or CORE!=old['policy']:
         raise ValueError('0.9.2 replay changed')
-    if z.p.stats['final_snapshot']!=old['snapshot']:raise ValueError('Snapshot mismatch')
+    snap=z.p.stats['final_snapshot']
+    if not late and snap!=old['snapshot']:raise ValueError('Snapshot mismatch')
+    if snap['as_of']!=stamp or snap['revision']!=revision or snap['ids']!=799 or sum(snap['counts'].values())!=799:
+        raise ValueError('Unexpected coverage or timestamp')
     ret=np.where(z.trade & (np.abs(z.factor-1)<1e-8),x[:,:,0],np.nan)
     alt=independent(model,x)
     if alt.order['renewal'] is not model.order['renewal']:raise ValueError('Renewal changed')
@@ -107,16 +114,23 @@ def run(folder,dest):
     gates.update(book_realized_positive=experiments['full']['book']['realized_including_partial_irr']>0,
                  paired_positive=paired['paired']['interval95_bp'][0]>0,independent_forward=False)
     summary=dict(version='0.9.5-rc1',status='RESEARCH_ONLY_NO_TRADE',decision='ABSTAIN',promoted=False,
-        snapshot=old['snapshot'],experiments=experiments,policy=CORE,checks=gates,paired=paired)
+        snapshot=snap,experiments=experiments,policy=CORE,checks=gates,paired=paired)
     dest.mkdir(exist_ok=True,parents=True)
     for name,obj in [('summary',summary),('audit',dict(summary,per_security=rows,details=audits))]:
         (dest/(name+'.json')).write_text(json.dumps(obj,ensure_ascii=False,allow_nan=False,indent=2),encoding='utf-8')
-    lines=['# آزمون ۰٫۹٫۵','',old['snapshot']['as_of'],'','|شاخص|۰٫۹٫۲|فقط کنترل ریسک|فقط انتخاب سهم|هر دو|','|---|---:|---:|---:|---:|']
+    lines=['# آزمون ۰٫۹٫۵','',snap['as_of'],'','|شاخص|۰٫۹٫۲|فقط کنترل ریسک|فقط انتخاب سهم|هر دو|','|---|---:|---:|---:|---:|']
     for case,label in [('base','پایه'),('combined','فشار ترکیبی'),('temporal','دورهٔ زمانی'),('temporal_stress','فشار دورهٔ زمانی'),('book','دفتر سفارش')]:
         for key,title in [('return','بازده'),('drawdown','افت')]:
             lines.append('|'+title+' '+label+'|'+'|'.join(f'{v[case][key]:.2%}' for v in experiments.values())+'|')
         lines.append('|محقق‌شده با فروش جزئی (ریال) '+label+'|'+'|'.join(f"{v[case]['realized_including_partial_irr']:,.0f}" for v in experiments.values())+'|')
-    lines+=['','دادهٔ تاریخی ثابت است. ۷۳۱ شناسه قیمت همان روز داشتند. ۶۸ شناسه قدیمی بودند. نتایج شامل سود باز هستند. معاملات واقعی تأیید نشده‌اند. برای هر مدل ۱۰۰ هزار مسیر ۲۴۰ جلسه‌ای از بلوک‌های ۲۰ جلسه‌ای با بذر ۹۰۹ بازنمونه‌گیری شد. دوره‌های زمانی قبلاً دیده شده‌اند.','', 'آزمون اصلی ترکیب هر دو تغییر است. دو آزمایش دیگر فقط برای جداسازی اثرها هستند.','',str(gates)]
+    lines+=['','دادهٔ تاریخی ثابت است. '+str(snap['counts']['priced'])+' شناسه از ۷۹۹ شناسه قیمت همان روز داشتند. نتایج شامل سود باز هستند. معاملات واقعی تأیید نشده‌اند. برای هر مدل ۱۰۰ هزار مسیر ۲۴۰ جلسه‌ای از بلوک‌های ۲۰ جلسه‌ای با بذر ۹۰۹ بازنمونه‌گیری شد. دوره‌های زمانی قبلاً دیده شده‌اند.','', 'آزمون اصلی ترکیب هر دو تغییر است. دو آزمایش دیگر فقط برای جداسازی اثرها هستند.','',str(gates)]
     (dest/'report-fa.md').write_text('\\n'.join(lines),encoding='utf-8')
     print('RESULT095 '+json.dumps(summary,ensure_ascii=False,allow_nan=False))
-if __name__=='__main__':run(Path(sys.argv[1]),Path(sys.argv[2]))
+if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument('folder',type=Path)
+    parser.add_argument('dest',type=Path)
+    parser.add_argument('--late',action='store_true')
+    args=parser.parse_args()
+    run(args.folder,args.dest,args.late)
