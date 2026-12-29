@@ -2,7 +2,7 @@
 name: iran-market-research
 description: Evidence-based Iranian equity research, بورس ایران و فرابورس, کدال, تابلوخوانی, market screening, portfolio risk and historical evaluation using authorized market data and local models.
 ---
-# IranMarketLab v0.8.0
+# IranMarketLab v0.9.0
 
 Use this skill for Iranian equity research, not live order execution. The host model itself undertakes eight specialist roles sequentially or with its native delegation when actually supported. No AI API key, external LLM endpoint or broker credential is required. Paths below are relative to this SKILL.md; Python core and portable inference use the standard library. NumPy is needed for the market-wide replay and retraining, and the dependencies in references/requirements-080.txt for full local refits. Read `references/INPUTS.md` and `references/PROVENANCE.md` for source contracts, date semantics and limitations. Do not collect credentials, portfolio balances or account IDs from brokerage sites; use only authorized public market data and explicitly supplied portfolio weights.
 
@@ -35,3 +35,5 @@ The five-stock direction model and its tests are historical diagnostics. Do not 
 ## 0.9.0 candidate evaluation
 
 Use review090.py only with a validated market-report-v0.9.0.json. Read status, calibration, current timestamp, missing fields, matched stress and independent-execution limitations. All outputs remain research-only. The older 0.8 snapshot is a separate historical report. Do not invent a probability, price target, fundamentals or live signal. Distinguish unusual flow patterns from actual beneficial ownership; never claim manipulation from these patterns. No external model credentials. 
+
+Use python scripts/review090.py references/market-report-v0.9.0.json --symbol NAME_OR_ID for the validated research release.

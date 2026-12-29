@@ -1,3 +1,17 @@
+# IranMarketLab v0.9.0
+
+نسخهٔ پژوهشی بدون API هوش مصنوعی. [گزارش فارسی](MARKET-REPORT-0.9.0.md) و [راهنما](docs/RESEARCH-0.9.0.md).
+
+[دانلود اسکیل](https://github.com/Amirshaye/IranMarketLab/releases/download/v0.9.0/IranMarketLab-Agent-Skill-v0.9.0.zip) · [دانلود پروژه](https://github.com/Amirshaye/IranMarketLab/releases/download/v0.9.0/IranMarketLab-v0.9.0.zip)
+
+```sh
+python -S review090.py examples/market-report-v0.9.0.json --symbol فولاد
+```
+
+وضعیت پژوهشی است. عملکرد آینده و اجرای سفارش تأیید نشده‌اند.
+
+## نسخه‌های پیشین
+
 # IranMarketLab v0.8.0
 
 ابزار آفلاین تحلیل بورس ایران و فرابورس. خواندن گزارش با پایتون استاندارد انجام می‌شود و به API، کلید هوش مصنوعی یا حساب کارگزاری نیازی ندارد. برای آزمون دوباره، داده را از فایل محلی می‌خواند. دریافت فایل تازه از اینترنت جداگانه است.

@@ -1,3 +1,7 @@
+# v0.9.0
+
+- Multi-horizon chronological calibration, entry-only routing, matched risk comparison, 100000 paths per strategy and a complete 799-ID audit. Research only. See MARKET-REPORT-0.9.0.md.
+
 # v0.8.0 — 2026-12-29 close
 
 - Replayed both versions across the same 799 IDs and 896 sessions. Published all 48 exploratory profiles, liquidity constraints, stress cases and 50,000 resampled paths per version.

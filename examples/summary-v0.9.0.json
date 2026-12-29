@@ -1,0 +1,295 @@
+{
+  "version": "0.9.0",
+  "status": "RESEARCH_ONLY_NO_TRADE",
+  "snapshot": {
+    "as_of": "2026-12-29T15:50:46+03:30",
+    "revision": "72d25de83ffbfe03ce97fce60f93071b1a3a015f",
+    "sha256_csv": "951c5bf9010ae209113ead2c50ce3e5950c3b7f0cc40b17c54e7b6f60f9db24a",
+    "counts": {
+      "priced": 731,
+      "older_day": 68
+    },
+    "ids": 799,
+    "retail_rows": 731
+  },
+  "sessions": 896,
+  "profile": {
+    "tilt": 50.0,
+    "brake": 0.0
+  },
+  "comparison": {
+    "v070": {
+      "base": {
+        "return": 1.5776110506437195,
+        "drawdown": -0.06114035906499582,
+        "win_rate": 0.5345911949685535,
+        "completed": 159,
+        "open_positions": 19,
+        "realized_including_partial_irr": 2555635436.66,
+        "unrealized_irr": 5332419816.56
+      },
+      "combined": {
+        "return": 0.44162243702467596,
+        "drawdown": -0.1967072318338694,
+        "win_rate": 0.3564356435643564,
+        "completed": 202,
+        "open_positions": 20,
+        "realized_including_partial_irr": 978385637.2,
+        "unrealized_irr": 1229726547.92
+      },
+      "holdout": {
+        "base": {
+          "return": 0.8446575242093388,
+          "drawdown": -0.06805972721950437,
+          "win_rate": 0.45,
+          "completed": 80,
+          "open_positions": 20,
+          "realized_including_partial_irr": 600946584.75,
+          "unrealized_irr": 3622341036.29
+        },
+        "matched": {
+          "return": 0.47787176787516406,
+          "drawdown": -0.09927325901259576,
+          "win_rate": 0.35051546391752575,
+          "completed": 97,
+          "open_positions": 17,
+          "realized_including_partial_irr": 58319265.04,
+          "unrealized_irr": 2331039574.34
+        },
+        "combined": {
+          "return": 0.300986122285118,
+          "drawdown": -0.09797644992970111,
+          "win_rate": 0.32608695652173914,
+          "completed": 92,
+          "open_positions": 19,
+          "realized_including_partial_irr": 577010322.28,
+          "unrealized_irr": 927920289.15
+        }
+      },
+      "strict_book": {
+        "return": 0.025431440949272632,
+        "drawdown": -0.00667261381124451,
+        "win_rate": 0.6,
+        "completed": 5,
+        "open_positions": 15,
+        "realized_including_partial_irr": -22855521.26,
+        "unrealized_irr": 150012726.0
+      },
+      "mc": {
+        "paths": 100000,
+        "horizon": 240,
+        "block": 20,
+        "seed": 909,
+        "return_p05_p50_p95": [
+          0.056181435330660515,
+          0.275429729563737,
+          0.6232747647483234
+        ],
+        "drawdown_p05_p50_p95": [
+          -0.07017865208863663,
+          -0.037192650939729566,
+          -0.019292188417976405
+        ],
+        "loss_share": 0.01234,
+        "dd_beyond_10_share": 0.00408
+      }
+    },
+    "v080": {
+      "base": {
+        "return": 1.316508221909328,
+        "drawdown": -0.059624287103830276,
+        "win_rate": 0.5178571428571429,
+        "completed": 168,
+        "open_positions": 20,
+        "realized_including_partial_irr": 2390501503.46,
+        "unrealized_irr": 4192039606.09
+      },
+      "combined": {
+        "return": 0.5705837648449414,
+        "drawdown": -0.14998218623680126,
+        "win_rate": 0.38071065989847713,
+        "completed": 197,
+        "open_positions": 18,
+        "realized_including_partial_irr": 1312944011.61,
+        "unrealized_irr": 1539974812.61
+      },
+      "holdout": {
+        "base": {
+          "return": 0.6941646884488475,
+          "drawdown": -0.06766811388256466,
+          "win_rate": 0.4235294117647059,
+          "completed": 85,
+          "open_positions": 19,
+          "realized_including_partial_irr": 548783807.49,
+          "unrealized_irr": 2922039634.75
+        },
+        "matched": {
+          "return": 0.4627715516477866,
+          "drawdown": -0.10962491033615873,
+          "win_rate": 0.3469387755102041,
+          "completed": 98,
+          "open_positions": 18,
+          "realized_including_partial_irr": 81781427.8,
+          "unrealized_irr": 2232076330.44
+        },
+        "combined": {
+          "return": 0.3595812126121547,
+          "drawdown": -0.09408031200083067,
+          "win_rate": 0.3333333333333333,
+          "completed": 87,
+          "open_positions": 18,
+          "realized_including_partial_irr": 654756837.6,
+          "unrealized_irr": 1143149225.46
+        }
+      },
+      "strict_book": {
+        "return": 0.02542484876427209,
+        "drawdown": -0.00667261381124451,
+        "win_rate": 0.6,
+        "completed": 5,
+        "open_positions": 15,
+        "realized_including_partial_irr": -22611754.46,
+        "unrealized_irr": 149735998.28
+      },
+      "mc": {
+        "paths": 100000,
+        "horizon": 240,
+        "block": 20,
+        "seed": 909,
+        "return_p05_p50_p95": [
+          0.04390141252718643,
+          0.23951993800380733,
+          0.549936628362105
+        ],
+        "drawdown_p05_p50_p95": [
+          -0.06532319512223168,
+          -0.03518252995543586,
+          -0.017625062595805832
+        ],
+        "loss_share": 0.01541,
+        "dd_beyond_10_share": 0.00234
+      }
+    },
+    "v090": {
+      "base": {
+        "return": 1.3889674286238587,
+        "drawdown": -0.06410346789290744,
+        "win_rate": 0.5276073619631901,
+        "completed": 163,
+        "open_positions": 20,
+        "realized_including_partial_irr": 2651606958.22,
+        "unrealized_irr": 4293230184.9
+      },
+      "combined": {
+        "return": 0.5661192459784321,
+        "drawdown": -0.14163650823659568,
+        "win_rate": 0.39285714285714285,
+        "completed": 196,
+        "open_positions": 19,
+        "realized_including_partial_irr": 1358988808.65,
+        "unrealized_irr": 1471607421.24
+      },
+      "holdout": {
+        "base": {
+          "return": 0.7069230428773952,
+          "drawdown": -0.0637620799389178,
+          "win_rate": 0.43209876543209874,
+          "completed": 81,
+          "open_positions": 20,
+          "realized_including_partial_irr": 563751482.85,
+          "unrealized_irr": 2970863731.53
+        },
+        "matched": {
+          "return": 0.46379249654001375,
+          "drawdown": -0.11095532014048137,
+          "win_rate": 0.3541666666666667,
+          "completed": 96,
+          "open_positions": 17,
+          "realized_including_partial_irr": 87246585.99,
+          "unrealized_irr": 2231715896.71
+        },
+        "combined": {
+          "return": 0.3464056293336011,
+          "drawdown": -0.09386159078033318,
+          "win_rate": 0.3372093023255814,
+          "completed": 86,
+          "open_positions": 19,
+          "realized_including_partial_irr": 658547199.92,
+          "unrealized_irr": 1073480946.75
+        }
+      },
+      "strict_book": {
+        "return": 0.02542484876427209,
+        "drawdown": -0.00667261381124451,
+        "win_rate": 0.6,
+        "completed": 5,
+        "open_positions": 15,
+        "realized_including_partial_irr": -22611754.46,
+        "unrealized_irr": 149735998.28
+      },
+      "mc": {
+        "paths": 100000,
+        "horizon": 240,
+        "block": 20,
+        "seed": 909,
+        "return_p05_p50_p95": [
+          0.05381319006515659,
+          0.25018611364773646,
+          0.5594340433846642
+        ],
+        "drawdown_p05_p50_p95": [
+          -0.06369100735288005,
+          -0.03434715297151947,
+          -0.017252279106864676
+        ],
+        "loss_share": 0.01166,
+        "dd_beyond_10_share": 0.00174
+      }
+    }
+  },
+  "checks": {
+    "holdout_gain": true,
+    "holdout_risk": true,
+    "stress_gain": false,
+    "stress_risk": true,
+    "paired_positive": true,
+    "book_positive": false,
+    "independent_forward": false,
+    "original_action_complete": false
+  },
+  "selected_for_use": "v080",
+  "promoted": false,
+  "historical_holdout_reused": true,
+  "coverage": {
+    "v070": {
+      "filled_proxy": 709,
+      "no_entry": 72,
+      "never_eligible": 12,
+      "blocked_or_small": 6
+    },
+    "v080": {
+      "filled_proxy": 709,
+      "no_entry": 72,
+      "never_eligible": 12,
+      "blocked_or_small": 6
+    },
+    "v090": {
+      "filled_proxy": 709,
+      "no_entry": 72,
+      "never_eligible": 12,
+      "blocked_or_small": 6
+    }
+  },
+  "original_actions": {
+    "events": 4617,
+    "counts": {
+      "archive_pair": 1866,
+      "unresolved": 2700,
+      "notice_only": 51
+    },
+    "monetary_documents": 0,
+    "share_evidence": 14,
+    "archive_exact": 1866,
+    "matched_notices": 71
+  }
+}

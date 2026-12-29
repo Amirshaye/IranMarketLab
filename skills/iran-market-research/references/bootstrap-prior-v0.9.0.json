@@ -1,0 +1,44 @@
+{
+  "input_version": "0.8.0",
+  "source_dates": [
+    "2023-01-01",
+    "2026-12-29"
+  ],
+  "method": "Circular historical block bootstrap, xorshift32 seed 909. Existing 0.7 and 0.8 paths only.",
+  "v070": {
+    "paths": 100000,
+    "horizon": 240,
+    "block": 20,
+    "seed": 909,
+    "return_percentiles": [
+      0.055070776833840096,
+      0.2769269258882532,
+      0.6261552337053873
+    ],
+    "drawdown_percentiles": [
+      -0.07052616483378948,
+      -0.0371867414702185,
+      -0.01937025837932327
+    ],
+    "loss_share": 0.01223,
+    "dd_beyond_10_share": 0.00438
+  },
+  "v080": {
+    "paths": 100000,
+    "horizon": 240,
+    "block": 20,
+    "seed": 909,
+    "return_percentiles": [
+      0.04320727237473698,
+      0.24084798169700572,
+      0.5519262564111036
+    ],
+    "drawdown_percentiles": [
+      -0.06566978543509028,
+      -0.035249464248892526,
+      -0.017616103103305414
+    ],
+    "loss_share": 0.01513,
+    "dd_beyond_10_share": 0.00253
+  }
+}
