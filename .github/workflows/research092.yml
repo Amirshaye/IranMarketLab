@@ -1,14 +1,19 @@
-name: IranMarketLab 0.9.2 validated release
+name: IranMarketLab 0.9.2 controlled diagnosis
 on:
   push:
     branches: ['fix/v0.9.2']
 permissions:
   contents: read
 jobs:
-  validate:
+  diagnostic:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [native, portable, scalar, latest, repeat]
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
+      PYTHONHASHSEED: '0'
       OMP_NUM_THREADS: '2'
       OPENBLAS_NUM_THREADS: '1'
     steps:
@@ -25,84 +30,36 @@ jobs:
           python archive.py decompress inputs/tse.sqlite.zst inputs/tse.sqlite --compressed-sha b3dd903c31670ac2d74ab3e4899a7aa67da56868c77115987fbd823a80ba80fd --sqlite-sha 5baf6e5341248bfde6a0e1b6d92fc1c6dd8e54d40602121886096003566d9e16
           curl -fL --retry 2 https://codeload.github.com/alitamizi/tse-data/zip/ad17aa69af3cc2abddda27c4c3fc9cc678b8d97b -o inputs/prior.zip
           curl -fL --retry 2 https://codeload.github.com/alitamizi/tse-data/zip/5078a46e6ccfa9e32e85ad2aece88bdace2e573f -o inputs/morning.zip
-          curl -fL --retry 2 https://codeload.github.com/alitamizi/tse-data/zip/5a9564fd19492bb62ce25023cdddfc7cbaefe9bf -o inputs/latest.zip
+          curl -fL --retry 2 https://codeload.github.com/alitamizi/tse-data/zip/40597294d9d5fff6e3d7ed16176583710ae8706d -o inputs/latest.zip
           curl -fL --retry 2 https://codeload.github.com/alitamizi/tse-data/zip/72d25de83ffbfe03ce97fce60f93071b1a3a015f -o inputs/baseline.zip
           curl -fL --retry 2 https://raw.githubusercontent.com/naser0931/codal-dashboard/763c14f74dfb26d6b420a9d20788adb76c1ae37e/database/codal_core_v2.db -o inputs/core.db
           curl -fL --retry 2 https://raw.githubusercontent.com/sepehr071/codal-mcp/ace3e81db645b3ca003cfa4aa7838d579e6ec065/tests/fixtures/decision_1612323.html -o inputs/statements/1612323/1612323.html
           curl -fL --retry 2 https://raw.githubusercontent.com/sepehr071/codal-mcp/ace3e81db645b3ca003cfa4aa7838d579e6ec065/tests/fixtures/decision_1612323_sheet0.html -o inputs/statements/1612323/1612323_sheet0.html
-      - name: Refit all 799 on the previous snapshot and compare identical inputs
+      - name: Run controlled experiments
         run: |
-          python run092.py inputs/tse.sqlite inputs/prior.zip inputs/morning.zip inputs/baseline.zip inputs/core.db baseline --filings inputs/statements --revision 72d25de83ffbfe03ce97fce60f93071b1a3a015f --as-of 2026-12-29T15:50:46+03:30
-          python - <<'PY'
-          import json,math
-          a=json.load(open('examples/market-report-v0.9.1.json'))
-          b=json.load(open('baseline/market-report-v0.9.2.json'))
-          assert a['policy']==b['policy']
-          for v in ('v070','v080','v090'):
-              for case in ('base','combined','strict_book'):
-                  print(v,case,a['comparison'][v][case]['return'],b['comparison'][v][case]['return'])
-                  assert math.isclose(a['comparison'][v][case]['return'],b['comparison'][v][case]['return'],abs_tol=1e-8)
-                  assert math.isclose(a['comparison'][v][case]['drawdown'],b['comparison'][v][case]['drawdown'],abs_tol=1e-8)
-          PY
-      - name: Refit and compare all 799 securities on latest verified public snapshot
-        run: |
-          python run092.py inputs/tse.sqlite inputs/prior.zip inputs/morning.zip inputs/latest.zip inputs/core.db results --filings inputs/statements --workers 3
-          python codal_probe092.py results/market-report-v0.9.2.json results/codal-probe-v0.9.2.json
-          python package092.py
-          python -S review090.py results/market-report-v0.9.2.json --symbol فولاد >/dev/null
-          unzip -q release092/IranMarketLab-Agent-Skill-v0.9.2.zip -d /tmp/skill092
-          python -S /tmp/skill092/iran-market-research/scripts/review090.py /tmp/skill092/iran-market-research/references/market-report-v0.9.2.json --symbol فولاد >/dev/null
-          cd release092
-          sha256sum -c SHA256SUMS-v0.9.2.txt
+          lscpu | head -25
+          mode=${{ matrix.mode }}
+          if [[ "$mode" == portable || "$mode" == latest || "$mode" == repeat ]]; then
+            export NPY_DISABLE_CPU_FEATURES=AVX512F,AVX512CD,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL,AVX2,FMA3
+          fi
+          if [[ "$mode" == scalar ]]; then export SCALAR_LOG=1; fi
+          if [[ "$mode" == latest || "$mode" == repeat ]]; then
+            python run092.py inputs/tse.sqlite inputs/prior.zip inputs/morning.zip inputs/latest.zip inputs/core.db results --filings inputs/statements --workers 3
+            python -S review090.py results/market-report-v0.9.2.json --symbol فولاد >/dev/null
+            if [[ "$mode" == latest ]]; then python codal_probe092.py results/market-report-v0.9.2.json results/codal-probe-v0.9.2.json; fi
+          else
+            git fetch origin 3b8741dbe0c5ab1a93108eced19e29053d0a043d
+            git worktree add --detach /tmp/old091 3b8741dbe0c5ab1a93108eced19e29053d0a043d
+            mkdir -p results
+            python diagnose092.py /tmp/old091 results/old.json
+            if [[ "$mode" == portable ]]; then
+              python diagnose092.py . results/new.json
+              diff -u results/old.json results/new.json
+            fi
+          fi
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: validated-092
-          path: release092/
-          if-no-files-found: error
-  windows:
-    needs: validate
-    runs-on: windows-latest
-    steps:
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - uses: actions/download-artifact@v4
-        with:
-          name: validated-092
-          path: release092
-      - shell: pwsh
-        run: |
-          Expand-Archive -LiteralPath release092/IranMarketLab-Agent-Skill-v0.9.2.zip -DestinationPath skill092
-          python -S skill092/iran-market-research/scripts/review090.py skill092/iran-market-research/references/market-report-v0.9.2.json --symbol فولاد
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-  publish:
-    needs: [validate, windows]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/download-artifact@v4
-        with:
-          name: validated-092
-          path: release092
-      - run: |
-          test "$(git ls-remote origin refs/heads/main | cut -f1)" = 3b8741dbe0c5ab1a93108eced19e29053d0a043d
-          if gh release view v0.9.2 >/dev/null 2>&1; then exit 1; fi
-          (cd release092 && sha256sum -c SHA256SUMS-v0.9.2.txt)
-          unzip -q release092/IranMarketLab-v0.9.2.zip -d /tmp/project092
-          proj=/tmp/project092/IranMarketLab
-          cp "$proj/README.md" "$proj/CHANGELOG.md" "$proj/MARKET-REPORT-0.9.2.md" .
-          cp "$proj/examples/"*v0.9.2.json examples/
-          cp -a "$proj/skills/iran-market-research/." skills/iran-market-research/
-          python3 -S review090.py examples/market-report-v0.9.2.json --symbol فولاد >/dev/null
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md CHANGELOG.md MARKET-REPORT-0.9.2.md examples/*v0.9.2.json skills/iran-market-research
-          git commit -m "Publish validated 0.9.2 research and bugfix evidence"
-          git push origin HEAD:main
-          gh release create v0.9.2 release092/* --target "$(git rev-parse HEAD)" --title "IranMarketLab v0.9.2 - reliability" --notes-file MARKET-REPORT-0.9.2.md --latest
+          name: experiment-${{ matrix.mode }}
+          path: results/
+          if-no-files-found: warn

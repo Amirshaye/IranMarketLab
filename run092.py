@@ -24,9 +24,9 @@ from evaluation070 import monte_carlo
 from run080 import differences
 from actions080 import audit_actions
 
-REVISION='5a9564fd19492bb62ce25023cdddfc7cbaefe9bf'
+REVISION='40597294d9d5fff6e3d7ed16176583710ae8706d'
 DAY='2026-12-29'
-EXPECTED='2026-12-29T16:23:10+03:30'
+EXPECTED='2026-12-29T19:20:29+03:30'
 
 def legacy_report_path():
     root=Path(__file__).resolve().parent
