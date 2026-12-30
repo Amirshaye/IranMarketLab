@@ -1,4 +1,4 @@
-"""RC10. Side-by-side controls with identical adjustments, dates, fees and order timing."""
+"""RC11. Side-by-side controls with identical adjustments, dates, fees and order timing."""
 from pathlib import Path
 from dataclasses import replace
 from collections import Counter
@@ -25,17 +25,35 @@ def controls(guard,x):
         overlap=np.where(((vol>.035).astype(int)+(downside>.018)+(accelerated>.04)+stressed[:,None])>=2,.80,1.),
         rejection=np.where((x[:,:,7]<.35)&(x[:,:,6]>1.5),.8,1.))
 
+def restricted(model,revised,active):
+    if len(active)!=len(model.order['industry']):raise ValueError('Misaligned sessions')
+    return replace(model,order={**model.order,'industry':[
+        ranks if active[i] else model.order['industry'][i]
+        for i,ranks in enumerate(revised.order['industry'])]})
+
 def variants(model,guard,alt,x):
     limited=revise(model,alt,guard,4)
     previous=continuity(limited,120,5,guard)
     _,g=setup((previous,Capacity(guard,0)),model,'2023',('recovery',0))
-    result={'baseline':(model,guard),'rc9':(previous,g),'rank_only':(limited,g)}
+    result={'baseline':(model,guard),'rc9':(previous,g),'brake_only':(model,g),
+            'without_brake':(previous,guard),'ranking':(limited,guard)}
+    # Test the two independent entry signals with the same original sizing and exits.
+    risk_on=model.risk_on & (guard.base.regime>0)
+    gap=continuity(model,120,5,guard)
+    filtered=replace(limited,factor=np.where(np.abs(limited.factor-1)>.15,limited.factor,1.))
+    large=replace(continuity(filtered,120,5,guard),factor=limited.factor)
+    for label,m in [('gap',gap),('large_gap',large),('bull',restricted(model,previous,risk_on)),
+                    ('sideways',restricted(model,previous,~risk_on))]:
+        result[label]=(m,guard)
+        result[label+'_brake']=(m,g)
+    # Independent risk trims retaining 0.9.2 or bounded ordering without gap penalty.
     for label,scale in controls(guard,x).items():
-        _,lim=setup((previous,Capacity(guard,0)),model,'2023',('recovery',0))
-        lim.entry_trim=lambda i,j,a=scale:a[i,j]
-        result[label]=(previous,lim)
-    if not all(m.order['renewal'] is model.order['renewal'] for m,_ in result.values()):
-        raise ValueError('Exit renewal changed')
+        for key,m in [('base',model),('limited',limited)]:
+            lim=Capacity(guard,0)
+            lim.entry_trim=lambda i,j,a=scale:a[i,j]
+            result[key+'_'+label]=(m,lim)
+    if not all(m.order['renewal'] is model.order['renewal'] and m.factor is model.factor
+               for m,_ in result.values()):raise ValueError('Exit or accounting change')
     return result
 
 def panel(pair,spans):
@@ -139,7 +157,7 @@ def run(folder,dest):
             details[name]['per_security']=rows
         summary[name]=data
         print('MODEL10 '+json.dumps([name,data,evidence[name]],allow_nan=False),flush=True)
-    report=dict(version='0.9.6-rc10',snapshot=snap,decision='ABSTAIN',promoted=False,
+    report=dict(version='0.9.6-rc11',snapshot=snap,decision='ABSTAIN',promoted=False,
         development_scores=scores,selected=selected,main=daily,criteria=checks,models=summary,alternative=evidence)
     dest.mkdir(exist_ok=True,parents=True)
     for name,obj in [('summary',report),('audit',dict(report,detail=details,development=development))]:

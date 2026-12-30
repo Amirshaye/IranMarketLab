@@ -30,3 +30,14 @@ class CompareTests(unittest.TestCase):
         self.assertFalse(beats(r,{'stress':[.11,-.06]})['stress'])
         self.assertFalse(beats(r,r)['stress'])
         self.assertTrue(beats(r,{'stress':[.11,-.04]})['stress'])
+
+    def test_calendar_gate(self):
+        from run096_compare import restricted
+        from dataclasses import make_dataclass
+        M=make_dataclass('M',['order'])
+        a=M(dict(industry=[[1,2],[1,2]],renewal=[1,2]))
+        b=M(dict(industry=[[2,1],[2,1]],renewal=[2,1]))
+        r=restricted(a,b,[True,False])
+        self.assertEqual(r.order['industry'],[[2,1],[1,2]])
+        self.assertIs(r.order['renewal'],a.order['renewal'])
+        with self.assertRaises(ValueError):restricted(a,b,[True])
