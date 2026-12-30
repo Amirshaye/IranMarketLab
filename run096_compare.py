@@ -1,4 +1,4 @@
-"""RC12. Side-by-side controls with identical adjustments, dates, fees and order timing."""
+"""RC13. Side-by-side controls with identical adjustments, dates, fees and order timing."""
 from pathlib import Path
 from dataclasses import replace
 from collections import Counter
@@ -57,14 +57,18 @@ def variants(model,guard,alt,x):
     previous=continuity(limited,120,5,guard)
     _,g=setup((previous,Capacity(guard,0)),model,'2023',('recovery',0))
     result={'baseline':(model,guard),'rc9':(previous,g)}
-    # Fixed 2 x 3 x 2 design. Compare baseline and bounded rank with original exits.
+    # Exploratory crosses. These families were identified after seeing the RC12 panel.
+    trims=controls(guard,x)
     for window in (60,120):
-        for threshold in (.02,.05,.10):
-            for fade in (False,True):
-                cost=gap_cost(model.factor,window,threshold,fade)
-                for name,origin in [('base',model),('rank',limited)]:
-                    k=f'{name}_{window}_{threshold}_{int(fade)}'
-                    result[k]=(penalize(origin,guard,cost,5),guard)
+        for threshold in (.05,.10):
+            cost=gap_cost(model.factor,window,threshold,True)
+            m=penalize(limited,guard,cost,5)
+            prefix=f'w{window}_g{int(100*threshold)}'
+            result[prefix]=(m,guard)
+            for label,scale in trims.items():
+                lim=Capacity(guard,0)
+                lim.entry_trim=lambda i,j,a=scale:a[i,j]
+                result[prefix+'_'+label]=(m,lim)
     if not all(m.order['renewal'] is model.order['renewal'] and m.factor is model.factor
                for m,_ in result.values()):raise ValueError('Exit or accounting change')
     return result
@@ -144,7 +148,7 @@ def run(folder,dest):
     checks={k:beats(daily['baseline'],v) for k,v in daily.items()}
     print('PANEL10 '+json.dumps(daily),flush=True)
     # Full-period winners are explicitly exploratory and are never substituted for selection.
-    finalists=list(dict.fromkeys(['baseline','rc9',selected]+[k for k,passed in checks.items() if all(passed.values())]))
+    finalists=list(dict.fromkeys(['baseline','rc9',selected,'w120_g10','w60_g5']+[k for k,passed in checks.items() if all(passed.values())]))
     summary={};details={};evidence={}
     for name in finalists:
         pair=models[name]
@@ -170,7 +174,7 @@ def run(folder,dest):
             details[name]['per_security']=rows
         summary[name]=data
         print('MODEL10 '+json.dumps([name,data,evidence[name]],allow_nan=False),flush=True)
-    report=dict(version='0.9.6-rc12',snapshot=snap,decision='ABSTAIN',promoted=False,
+    report=dict(version='0.9.6-rc13',snapshot=snap,decision='ABSTAIN',promoted=False,
         development_scores=scores,selected=selected,main=daily,criteria=checks,models=summary,alternative=evidence)
     dest.mkdir(exist_ok=True,parents=True)
     for name,obj in [('summary',report),('audit',dict(report,detail=details,development=development))]:
