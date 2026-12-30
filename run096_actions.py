@@ -19,6 +19,24 @@ def replay(m,g,start,events):
         largest_unmatched=sorted(unresolved,key=lambda x:-abs(x['price_gap_irr']))[:4],
         claims=sum('reviewed_claim' in x for x in ledger),stress_mc=fixed),ledger
 
+
+def sensitivity(p,model,ledger,events,original):
+    """Reset exactly one accounting flag at a time. Never feed rankings or parameter choice."""
+    by_key={(str(e['ins_code']),e['on']):(i,j,e) for (i,j),e in events.items()}
+    m,g=setup(p,model,'2025',('brake',0))
+    result=[]
+    for x in ledger:
+        if x['synthetic_reinvestment']:continue
+        i,j,event=by_key[x['code'],x['day']]
+        changed=m.matched.copy()
+        changed[i,j]=True
+        t=evaluate(replace(m,matched=changed),g,start='2025',**scenarios()['combined'])
+        result.append(dict(symbol=x['symbol'],day=x['day'],code=x['code'],raw=event['raw'],
+            reference=event['reference'],static_share_ratio=event['share_count_ratio'],
+            notices=event['notices'],return_delta=t['return']-original['return'],
+            drawdown_delta=t['drawdown']-original['drawdown'],circuits=t['circuit_activations']))
+    return sorted(result,key=lambda r:-abs(r['return_delta']))
+
 def run(folder,dest,terms=None):
     revision,stamp=(LATE_REVISION,LATE_TIME)
     old=load_report(Path(__file__).parent/'examples/market-report-v0.9.2.json')
@@ -62,6 +80,9 @@ def run(folder,dest,terms=None):
             summary[name][start]=[v['return'],v['drawdown'],case['events'],case['unmatched'],case['stress_mc']['loss_share']]
     m=replace(rc4,matched=modes['rc8'])
     p=m,pair[1]
+    isolated=sensitivity(p,model,audit['rc8']['2025'],events,cases['rc8']['2025']['result'])
+    if len(isolated)!=cases['rc8']['2025']['unmatched']:raise ValueError('Incomplete sensitivity')
+    print('SENSITIVITY8 '+json.dumps(isolated,ensure_ascii=False))
     normal,g=setup(p,model,'2023',('brake',0))
     t=evaluate(normal,g,trace=True)
     mc=mc100(t['path'])
@@ -79,14 +100,14 @@ def run(folder,dest,terms=None):
     if len(set(r['ins_code'] for r in rows))!=799 or [r['ins_code'] for r in rows]!=[r['ins_code'] for r in old['per_security']]:
         raise ValueError('Universe changed')
     states=dict(Counter(r['core_isolated']['status'] for r in rows))
-    result=dict(version='0.9.6-rc8',snapshot=snap,decision='ABSTAIN',promoted=False,
+    result=dict(single_event_sensitivity=isolated,version='0.9.6-rc8',snapshot=snap,decision='ABSTAIN',promoted=False,
         events=stats,universe=states,stress=cases,normal=metrics(t),mc=mc,restarts=restarts)
     dest.mkdir(exist_ok=True,parents=True)
     for name,obj in [('summary',result),('audit',dict(result,events_detail=list(events.values()),per_security=rows,ledgers=audit))]:
         (dest/(name+'.json')).write_text(json.dumps(obj,ensure_ascii=False,allow_nan=False,indent=2),encoding='utf-8')
     print('DETAIL8 '+json.dumps(result,ensure_ascii=False,allow_nan=False))
     print('RESULT098 '+json.dumps(dict(events=stats,cases=summary,universe=states,
-          examples=[x for x in events.values() if x['chain']][:2]),ensure_ascii=False))
+          examples=[x for x in events.values() if x['chain']][:4]),ensure_ascii=False))
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()

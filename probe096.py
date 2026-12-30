@@ -33,6 +33,31 @@ def probe(path):
             time.sleep(2)
     return result
 
+def public_shares(folder):
+    """One bounded connectivity check on public symbols. Results never enter the historical simulation."""
+    output=[]
+    for code in ('45519261544951819','43552974795606067','8725363201030474'):
+        item=dict(code=code,status='unavailable')
+        output.append(item)
+        try:
+            url='https://cdn.tsetmc.com/api/Instrument/GetInstrumentShareChange/'+code
+            with build_opener(NoRedirect()).open(Request(url),timeout=10) as response:
+                raw=response.read(2_000_001)
+                if len(raw)>2_000_000:break
+                changes=json.loads(raw)['instrumentShareChange']
+                item.update(status='received',sha=hashlib.sha256(raw).hexdigest(),
+                    rows=[[r['dEven'],r['numberOfShareOld'],r['numberOfShareNew']] for r in changes
+                          if str(r['insCode'])==code and 20250101<=int(r['dEven'])<=20261229][:16])
+        except HTTPError as e:
+            item['status']=str(e.code)
+            if e.code in (403,429):break
+        except (OSError,ValueError,TypeError,KeyError) as e:
+            item['status']=type(e).__name__
+            break
+        time.sleep(2)
+    print('PUBLIC8 '+json.dumps(output))
+    (folder/'public-probe.json').write_text(json.dumps(output,indent=2),encoding='utf-8')
+
 def inspect(folder):
     with closing(sqlite3.connect((folder/'tse.sqlite').resolve().as_uri()+'?mode=ro',uri=True)) as db:
         data={}
@@ -42,4 +67,6 @@ def inspect(folder):
                 data[sym+str(code)]=[db.execute('SELECT date,old_shares,new_shares FROM share_changes WHERE ins_code=? AND date>=? ORDER BY date',(code,'2024-01-01')).fetchall()[:12],db.execute('SELECT date,unadjusted_close,adjusted_close FROM price_adjustments WHERE ins_code=? AND date>=? ORDER BY date',(code,'2024-01-01')).fetchall()[:12]]
         tables=[v[0] for v in db.execute("SELECT name FROM sqlite_master WHERE type='table'")]
     print('RESULT098 '+json.dumps(dict(data=data,tables=tables,probe=probe(folder)),ensure_ascii=False))
-if __name__=='__main__':inspect(Path(sys.argv[1]))
+if __name__=='__main__':
+    if '--shares' in sys.argv:public_shares(Path(sys.argv[1]))
+    else:inspect(Path(sys.argv[1]))
