@@ -122,7 +122,7 @@ def audit_books(pairs,dates,depth,dest,official):
     save(dest/'book-windows.json',detailed)
     return result
 
-def extra(z,model,guard,old,rc18,winner,limits,depth,day,details,screen,actions,snap,state,folds,prefix,dest,mask):
+def extra(z,model,guard,old,rc18,winner,limits,depth,day,details,screen,actions,snap,state,folds,prefix,dest,mask,events):
     values=capacities(z.p.days,z.p.ids,depth,limits)
     trial=limited(winner,values)
     validate_lock(model,guard,trial,old)
@@ -151,4 +151,6 @@ def extra(z,model,guard,old,rc18,winner,limits,depth,day,details,screen,actions,
               book_dates=[dates[0],dates[-1]],book_sessions=len(dates),overlapping=True,
               prior_reproduced=same,book_audit=audit)
     save(dest/'rc19c.json',dict(info,experiments=reports))
+    from explain096 import explain
+    explain({**pairs,'baseline':base},dict(baseline=baseline,**reports),audit,events,depth,day,dest)
     print('AUDIT19C '+json.dumps(info,allow_nan=False),flush=True)

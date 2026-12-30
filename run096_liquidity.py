@@ -90,7 +90,7 @@ def run(folder,dest,*,fresh=False):
         from depth096 import extra
         save(dest/'actions.json',list(events.values()))
         return extra(z,model,guard,old,rc18,winner,limits,depth,day,details,screen,actions,
-                     snap,state,folds,prefix,dest,mask)
+                     snap,state,folds,prefix,dest,mask,events)
     choice='liquidity_tail'
     lock=LOCK18+'_relative_20_60_'+choice
     source=json.loads((ROOT/'docs/validation-096-rc19b.json').read_text(encoding='utf-8'))

@@ -39,6 +39,16 @@ jobs:
           pin=$(python -c "import json; print(json.load(open('${{ matrix.study }}-pin.json'))[0])")
           [[ "$pin" =~ ^[0-9a-f]{40}$ ]]
           curl -fL --retry 2 "https://codeload.github.com/alitamizi/tse-data/zip/$pin" -o inputs/day30.zip
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          from run096_validation import tape, snapshot_gate, datetime, ZONE
+          _,stamp,rev=tape(Path('inputs/day30.zip'))
+          pin=json.loads(Path('${{ matrix.study }}-pin.json').read_text())
+          print('Expected input and archive capture time', pin, rev, stamp)
+          if not snapshot_gate(stamp,rev,pin,datetime.now(ZONE)):
+              raise ValueError('Not a confirmed close')
+          PY
       - name: Replay locked policies
         run: |
           case "${{ matrix.study }}" in
@@ -47,6 +57,14 @@ jobs:
             rc19c) python run096_liquidity.py inputs results --depth-study ;;
             *) exit 1 ;;
           esac
+      - name: Report public notice availability separately
+        if: matrix.study == 'rc19c'
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from explain096 import check_sources
+          check_sources(Path('inputs'),Path('inputs/day30.zip'),Path('results'))
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: research-096-${{ matrix.study }}
