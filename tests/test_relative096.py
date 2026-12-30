@@ -69,3 +69,12 @@ class RelativeSignals(unittest.TestCase):
         self.assertEqual(active,[False,True,True,False])
         self.assertEqual(list(map(len,pair[0].order['industry'])),[3,2,2,3])
         with self.assertRaises(ValueError):constrained((m,g),(reduced,g),[])
+
+    def test_archived_selection(self):
+        import json
+        from pathlib import Path
+        r=json.loads((Path(__file__).resolve().parents[1]/'docs/validation-096-rc19.json').read_text(encoding='utf-8'))
+        self.assertEqual(r['version'],'0.9.6-rc19')
+        self.assertEqual(r['primary'],max(r['development'],key=r['development'].get))
+        self.assertEqual(set(r['experiments']),{'rc17','rc18',*ALTERNATIVES})
+        self.assertEqual(r['checks'],r['experiments'][r['primary']]['checks'])
