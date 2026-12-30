@@ -1,4 +1,4 @@
-"""0.9.6 RC5. Compare actual cold starts on equal horizons. Never route orders."""
+"""0.9.6 RC6. Compare actual cold starts on equal horizons. Never route orders."""
 from collections import Counter
 from dataclasses import replace
 from pathlib import Path
@@ -22,10 +22,18 @@ class Ramp(Capacity):
         fraction=min(1.,max(0.,(i-self.first+2)/self.sessions))
         return min(ceiling,CORE['target_exposure']*fraction)
 
+def fragile(g,first):
+    """Information at the prior close only. Limit deployment in disorderly or stretched markets."""
+    r=g.ctx.market[max(0,first-20):first]
+    if len(r)<20 or not np.isfinite(r).all():return True
+    return bool(g.ctx.stress[first-1] or g.base.regime[first-1]<0 or
+                abs(r.sum())>=.08 or r.std()>=.012 or r[-5:].sum()<=-.025)
+
 def setup(pair,anchor,start,rule):
     m,g=pair
     first=int(np.searchsorted(m.p.days,start))
     ramp,warm=rule
+    if ramp=='auto':ramp=5 if fragile(g,first) else 0
     if warm:
         ranks=m.order['industry'].copy()
         lo=max(0,first-1)
@@ -83,14 +91,20 @@ def experiment(pair,anchor,rule,depth):
 def episode(pair,anchor,rule,start):
     m,g=setup(pair,anchor,start,rule)
     t=evaluate(m,g,start=start,trace=True,**scenarios()['combined'])
-    days=m.p.days[m.p.days>=start]
+    days=m.p.days[(m.p.days>=start)&(m.p.days<='2026-12-29')]
     first=int(np.searchsorted(m.p.days,start))
     early=[v for v in t['ledger'] if v[0]<first+20]
     nav=np.r_[1.,np.cumprod(1+np.array(t['path']))]
     low=int(np.argmin(nav/np.maximum.accumulate(nav)))
     high=int(np.argmax(nav[:low+1]))
     def date(i):return str(days[i-1]) if i else 'initial'
-    return t,dict(peak=date(high),trough=date(low),circuit=t['circuit_activations'],
+    worst=[]
+    for entry,exit,j,amount,why in sorted(t['ledger'],key=lambda x:x[3])[:4]:
+        events=np.flatnonzero(np.abs(m.factor[entry+1:exit+1,j]-1)>1e-8)+entry+1
+        worst.append([str(m.p.names[j]),str(m.p.days[entry]),str(m.p.days[exit]),round(float(amount)),why,
+            [[str(m.p.days[i]),round(float(m.factor[i,j]),3),bool(m.matched[i,j])] for i in events]])
+    return t,dict(worst=worst,circuit_sales=sorted({r[0] for r in t['sales'] if r[-1]=='circuit'}),
+        peak=date(high),trough=date(low),circuit=t['circuit_activations'],
         closed_first20=len(early),pnl_first20_closed=round(sum(float(x[3]) for x in early),2),
         closed_all=round(sum(float(x[3]) for x in t['ledger']),2),
         exits=t['exits'],exposure_first20=float(np.mean(t['exposure'][:20])),
@@ -119,7 +133,6 @@ def run(folder,dest,late=True):
     if not late and snap!=old['snapshot']:raise ValueError('Snapshot mismatch')
     if snap['as_of']!=stamp or snap['revision']!=revision or snap['ids']!=799 or sum(snap['counts'].values())!=799:
         raise ValueError('Unexpected coverage or timestamp')
-    ret=np.where(z.trade & (np.abs(z.factor-1)<1e-8),x[:,:,0],np.nan)
     alt=independent(model,x)
     if alt.order['renewal'] is not model.order['renewal']:raise ValueError('Renewal changed')
     baseline=view(ref)
@@ -135,7 +148,11 @@ def run(folder,dest,late=True):
     scores={rule:score(rows,base_train) for rule,rows in training.items()}
     rule=max(scores,key=scores.get)
     print('TRAIN_START',rule,scores,flush=True)
-    groups={'baseline':((model,guard),(0,0)),'rc4':(pair,(0,0)),'rc5':(pair,rule)}
+    auto=('auto',0)
+    ac=scan(pair,model,auto,train)
+    scores[auto]=score(ac,base_train)
+    training[auto]=ac
+    groups={'baseline':((model,guard),(0,0)),'rc4':(pair,(0,0)),'rc5':(pair,rule),'rc6':(pair,auto)}
     summaries={};episodes={};details={};fixed={};carry={};deltas={};restart={}
     old4=json.loads((Path(__file__).parent/'examples/comparison-096.json').read_text(encoding='utf-8'))
     for key,(p,opt) in groups.items():
@@ -162,25 +179,25 @@ def run(folder,dest,late=True):
             details[key][h]=rows
             restart[key][h]=aggregate(rows)
             restart[key][h]['paired']=compare(rows,details['baseline'][h])
-        if key=='rc5':paired=differences(ref_trace,trace)
+        if key=='rc6':paired=differences(ref_trace,trace)
     print('COLD_START',json.dumps(restart),flush=True)
-    m,g=setup(pair,model,'2023',rule)
+    m,g=setup(pair,model,'2023',auto)
     rows=screening(m)
     per_security(m,rows,'industry',240,core=True,overlay=g)
     if len(set(r['ins_code'] for r in rows))!=799 or [r['ins_code'] for r in rows]!=[r['ins_code'] for r in old['per_security']]:
         raise ValueError('Universe mismatch')
     statuses=dict(Counter(r['core_isolated']['status'] for r in rows))
-    gates=improved(baseline,summaries['rc5'])
-    gates.update(positive_training=scores[rule]>0,paired_positive=paired['paired']['interval95_bp'][0]>0,
+    gates=improved(baseline,summaries['rc6'])
+    gates.update(positive_training=scores[auto]>0,paired_positive=paired['paired']['interval95_bp'][0]>0,
         mc_loss=v['mc']['loss_share']<=baseline['mc']['loss_share'],
-        fixed_loss=fixed['rc5']['loss_share']<=fixed['baseline']['loss_share'],
+        fixed_loss=fixed['rc6']['loss_share']<=fixed['baseline']['loss_share'],
         book_realized_positive=v['book']['realized_including_partial_irr']>0,independent_forward=False)
     for h in (120,240):
         for k in ('normal','stress'):
-            a,b=restart['baseline'][h][k],restart['rc5'][h][k]
+            a,b=restart['baseline'][h][k],restart['rc6'][h][k]
             gates[f'{k}_{h}']=b['median']>a['median'] and b['p10']>=a['p10'] and b['worst_dd']>=a['worst_dd']
-    summary=dict(version='0.9.6-rc5',decision='ABSTAIN',promoted=False,snapshot=snap,
-        rule=rule,training_scores={str(k):v for k,v in scores.items()},checks=gates,
+    summary=dict(version='0.9.6-rc6',decision='ABSTAIN',promoted=False,snapshot=snap,
+        auto_start={d:fragile(guard,int(np.searchsorted(z.p.days,d))) for d in ['2023','2025']+[w['start'] for w in details['rc6'][120]]},rule=rule,training_scores={str(k):v for k,v in scores.items()},checks=gates,
         models=summaries,coverage=statuses,paired=paired['paired'],carry=carry,episodes=episodes,
         fixed=fixed,restarts=restart,delta=deltas)
     dest.mkdir(exist_ok=True,parents=True)

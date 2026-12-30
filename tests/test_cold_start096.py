@@ -40,3 +40,14 @@ class ColdStartTests(unittest.TestCase):
         self.assertEqual(score([a],[a]),0)
         self.assertEqual(aggregate([a])['stress']['losses'],1)
         with self.assertRaises(ValueError):score([a],[dict(a,start='c')])
+
+    def test_fragility_never_uses_first_fill_or_future(self):
+        from run096_start import fragile
+        g=SimpleNamespace(ctx=SimpleNamespace(market=np.zeros(60),stress=np.zeros(60)),
+                          base=SimpleNamespace(regime=np.ones(60)))
+        self.assertFalse(fragile(g,30))
+        g.ctx.market[30:]=-.1
+        self.assertFalse(fragile(g,30))
+        g.ctx.market[29]=-.035
+        self.assertTrue(fragile(g,30))
+        self.assertTrue(fragile(g,10))
