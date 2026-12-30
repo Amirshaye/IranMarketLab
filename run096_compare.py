@@ -1,4 +1,4 @@
-"""RC13. Side-by-side controls with identical adjustments, dates, fees and order timing."""
+"""RC14. Side-by-side controls with identical adjustments, dates, fees and order timing."""
 from pathlib import Path
 from dataclasses import replace
 from collections import Counter
@@ -57,18 +57,19 @@ def variants(model,guard,alt,x):
     previous=continuity(limited,120,5,guard)
     _,g=setup((previous,Capacity(guard,0)),model,'2023',('recovery',0))
     result={'baseline':(model,guard),'rc9':(previous,g)}
-    # Exploratory crosses. These families were identified after seeing the RC12 panel.
+    # Retrospective sensitivity after RC13. Never label the top run as independent.
     trims=controls(guard,x)
-    for window in (60,120):
-        for threshold in (.05,.10):
-            cost=gap_cost(model.factor,window,threshold,True)
-            m=penalize(limited,guard,cost,5)
-            prefix=f'w{window}_g{int(100*threshold)}'
-            result[prefix]=(m,guard)
-            for label,scale in trims.items():
+    for window,threshold in ((60,.05),(120,.10)):
+        cost=gap_cost(model.factor,window,threshold,True)
+        m=penalize(limited,guard,cost,5)
+        prefix=f'w{window}_g{int(100*threshold)}'
+        result[prefix]=(m,guard)
+        for label in ('overlap','volatility','stretched'):
+            for fraction in (.25,.50,.75):
+                scale=1-fraction*(1-trims[label])
                 lim=Capacity(guard,0)
                 lim.entry_trim=lambda i,j,a=scale:a[i,j]
-                result[prefix+'_'+label]=(m,lim)
+                result[prefix+'_'+label+str(int(100*fraction))]=(m,lim)
     if not all(m.order['renewal'] is model.order['renewal'] and m.factor is model.factor
                for m,_ in result.values()):raise ValueError('Exit or accounting change')
     return result
@@ -114,7 +115,19 @@ def full_test(pair,depth,ref):
         shock=min(0.,(1+end)/(1+raw['return'])-1)
         if abs(.2*raw['open_value_fraction']+shock)>1e-8:raise ValueError('Liquidation cost mismatch')
         stress[start]=fixed_terminal(raw['path'],shock)
-    return dict(metrics=a,mc_stress=stress,paired=differences(ref,t)['paired'])
+    return dict(metrics=a,mc_stress=stress,paired=differences(ref,t)['paired'],
+        closed_book_irr=result['stress']['two_snapshots']['closed_pnl_irr'],
+        strict_entries=result['stress']['strict']['entries'])
+
+def research_checks(base,data,coverage):
+    m=data['metrics']
+    return dict(holdout_gain=m['temporal']['return']>base['temporal']['return'],
+        holdout_risk=m['temporal']['drawdown']>=base['temporal']['drawdown'],
+        stress_gain=m['temporal_stress']['return']>base['temporal_stress']['return'],
+        stress_risk=m['temporal_stress']['drawdown']>=base['temporal_stress']['drawdown'],
+        paired_positive=data['paired']['interval95_bp'][0]>0,
+        book_positive=data['closed_book_irr']>0,independent_forward=False,
+        original_action_complete=coverage['events']>0 and coverage['documented']==coverage['events'])
 
 def run(folder,dest):
     revision,stamp=(LATE_REVISION,LATE_TIME)
@@ -153,6 +166,7 @@ def run(folder,dest):
     for name in finalists:
         pair=models[name]
         data=full_test(pair,depth,ref_trace)
+        data['research_checks']=research_checks(baseline,data,coverage)
         if name=='baseline' and data['metrics']!=baseline:raise ValueError('Baseline mismatch')
         evidence[name]=evidence_panel(pair,events,z.matched|chain,records)
         data['windows']={}
@@ -174,8 +188,8 @@ def run(folder,dest):
             details[name]['per_security']=rows
         summary[name]=data
         print('MODEL10 '+json.dumps([name,data,evidence[name]],allow_nan=False),flush=True)
-    report=dict(version='0.9.6-rc13',snapshot=snap,decision='ABSTAIN',promoted=False,
-        development_scores=scores,selected=selected,main=daily,criteria=checks,models=summary,alternative=evidence)
+    report=dict(version='0.9.6-rc14',snapshot=snap,decision='ABSTAIN',promoted=False,
+        reference_version='0.9.2',original_actions=coverage,development_scores=scores,selected=selected,main=daily,criteria=checks,models=summary,alternative=evidence)
     dest.mkdir(exist_ok=True,parents=True)
     for name,obj in [('summary',report),('audit',dict(report,detail=details,development=development))]:
         (dest/(name+'.json')).write_text(json.dumps(obj,ensure_ascii=False,allow_nan=False,indent=2),encoding='utf-8')

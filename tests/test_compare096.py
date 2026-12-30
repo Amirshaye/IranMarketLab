@@ -52,3 +52,14 @@ class CompareTests(unittest.TestCase):
         self.assertFalse(out[:,2].any())
         f[6]=2.
         np.testing.assert_array_equal(gap_cost(f,4,.05,True)[:6],out[:6])
+
+    def test_return_never_overrides_other_checks(self):
+        from run096_compare import research_checks
+        m={k:{'return':1.,'drawdown':-.05} for k in ('temporal','temporal_stress')}
+        b={k:{'return':.5,'drawdown':-.06} for k in m}
+        r=research_checks(b,dict(metrics=m,paired={'interval95_bp':[-.1,1.]},closed_book_irr=-1),
+                          dict(events=4617,documented=0))
+        self.assertEqual(len(r),8)
+        self.assertTrue(r['stress_gain'] and r['holdout_risk'])
+        for key in ('paired_positive','book_positive','independent_forward','original_action_complete'):
+            self.assertFalse(r[key])
