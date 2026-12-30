@@ -1,8 +1,8 @@
-name: IranMarketLab 0.9.6 cold start research
+name: IranMarketLab 0.9.6 corporate action coverage research
 on:
   push:
     branches: ['research/v0.9.6']
-    paths-ignore: ['docs/**', 'examples/cold-start-096.json']
+    paths-ignore: ['docs/**', 'examples/reconciliation-096.json']
 permissions:
   contents: read
   actions: read
@@ -32,10 +32,4 @@ jobs:
           curl -fL --retry 2 https://raw.githubusercontent.com/naser0931/codal-dashboard/763c14f74dfb26d6b420a9d20788adb76c1ae37e/database/codal_core_v2.db -o inputs/core.db
           curl -fL --retry 2 https://raw.githubusercontent.com/sepehr071/codal-mcp/ace3e81db645b3ca003cfa4aa7838d579e6ec065/tests/fixtures/decision_1612323.html -o inputs/statements/1612323/1612323.html
           curl -fL --retry 2 https://raw.githubusercontent.com/sepehr071/codal-mcp/ace3e81db645b3ca003cfa4aa7838d579e6ec065/tests/fixtures/decision_1612323_sheet0.html -o inputs/statements/1612323/1612323_sheet0.html
-      - run: python run096_start.py inputs results
-      - run: python -S risk_report093.py examples/market-report-v0.9.2.json > results/baseline-risk-fa.md
-      - uses: actions/upload-artifact@v4
-        with:
-          name: cold-start-096
-          path: results/
-          if-no-files-found: error
+      - run: python probe096.py inputs
