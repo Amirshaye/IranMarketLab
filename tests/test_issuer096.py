@@ -40,3 +40,25 @@ class IssuerTests(unittest.TestCase):
             self.assertEqual(v[0]['kind'],'capital')
             with self.assertRaises(ValueError):export([r,dict(r,Symbol='سپید')])
             with self.assertRaises(ValueError):export([dict(r,Url='https://invalid.example/Reports/Decision.aspx?LetterSerial=x')])
+
+class SoftBrakeTests(unittest.TestCase):
+    def test_wait_and_hard_priority(self):
+        from universe_research import EntryRecovery
+        b=EntryRecovery(100,True)
+        g=SimpleNamespace(entry_drawdown=.08)
+        for i in range(20):
+            self.assertTrue(b.blocked(g,i,91,100,False,True,20))
+        self.assertFalse(b.blocked(g,20,91,100,False,True,20))
+        self.assertEqual(b.restarts,[20])
+        self.assertFalse(b.blocked(g,21,90,100,False,False,20))
+        self.assertTrue(b.blocked(g,22,88,100,True,False,20))
+        self.assertTrue(b.blocked(g,50,88,100,True,True,20))
+        self.assertEqual(b.restarts,[20])
+    def test_no_reset_while_holding(self):
+        from universe_research import EntryRecovery
+        g=SimpleNamespace(entry_drawdown=.08)
+        for enabled in (False,True):
+            b=EntryRecovery(100,enabled)
+            for i in range(80):
+                self.assertTrue(b.blocked(g,i,90,100,False,not enabled,20))
+            self.assertEqual(b.restarts,[])

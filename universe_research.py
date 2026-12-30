@@ -243,6 +243,35 @@ def entry_pause(overlay,nav,peak):
     return threshold is not None and nav<=peak*(1-threshold)
 
 
+class EntryRecovery:
+    """Independent soft peak. Never change the emergency high-water mark."""
+    def __init__(self,nav,enabled):
+        self.peak=nav
+        self.enabled=enabled
+        self.flat_since=None
+        self.restarts=[]
+        self.flat_pauses=0
+
+    def blocked(self,overlay,i,nav,peak,hard,flat,cooldown):
+        if hard:
+            self.flat_since=None
+            self.peak=nav
+            return True
+        self.peak=max(nav,self.peak)
+        halt=entry_pause(overlay,nav,self.peak if self.enabled else peak)
+        if not (halt and flat):
+            self.flat_since=None
+            return halt
+        if self.flat_since is None:self.flat_since=i
+        if self.enabled and i-self.flat_since>=cooldown:
+            self.peak=nav
+            self.flat_since=None
+            self.restarts.append(i)
+            return False
+        self.flat_pauses+=1
+        return True
+
+
 def simulate(z,rule,hold,start,end,cost=BASE_COST,strict=False,*,risk=True,
              basis='reference',trace=False,lag=0,terminal_haircut=0.,core=False,capital=None,books=None,overlay=None,action_log=None):
     """Opening proxy. Fills depend on the observed day only as an ex-post feasibility veto."""
@@ -258,6 +287,7 @@ def simulate(z,rule,hold,start,end,cost=BASE_COST,strict=False,*,risk=True,
     if not math.isfinite(cash) or cash<=0:
         raise ValueError('Bad capital')
     initial = cash
+    brake=EntryRecovery(nav,getattr(overlay,'recover_flat',False))
     enhanced = getattr(overlay,'enhanced',False)
     if enhanced and (not core or not risk or rule!='industry' or hold!=240):
         raise ValueError('All legacy exit controls are mandatory')
@@ -352,7 +382,7 @@ def simulate(z,rule,hold,start,end,cost=BASE_COST,strict=False,*,risk=True,
                     if pos.scale_left>0:
                         scale_requests+=1
                         pos.stage+=1
-        paused = circuit or (risk and entry_pause(overlay,nav,peak))
+        paused = risk and brake.blocked(overlay,i,nav,peak,circuit,not positions,policy['cooldown'])
         choices = plan(z,prior,rule,positions,nav,cash,risk,paused,policy,overlay)
         if lag:
             old, pending = pending, choices
@@ -464,6 +494,8 @@ def simulate(z,rule,hold,start,end,cost=BASE_COST,strict=False,*,risk=True,
         blocked=dict(blocked),delayed_exit_sessions=forced_wait,partial_sells=partial,
         circuit_activations=switches,paid_cost_irr=round(costs,2),
         first_day=str(days[ix[0]]),last_day=str(days[ix[-1]]))
+    if trace and getattr(overlay,'entry_drawdown',None) is not None:
+        result.update(flat_entry_pauses=brake.flat_pauses,entry_restarts=[str(days[k]) for k in brake.restarts])
     wins = sum(max(0,x[3]) for x in ledger)
     losses = -sum(min(0,x[3]) for x in ledger)
     result.update(profit_factor_closed=wins/losses if losses>0 else None,

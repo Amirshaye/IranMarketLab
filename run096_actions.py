@@ -16,7 +16,7 @@ def replay(m,g,start,events):
     fixed=fixed_terminal(raw['path'],(1+t['return'])/(1+raw['return'])-1)
     ledger=held_events(log,events)
     unresolved=[x for x in ledger if not x['synthetic_reinvestment']]
-    return dict(result=metrics(t),events=len(log),unmatched=len(unresolved),circuits=t['circuit_activations'],
+    return dict(flat_pauses=t['flat_entry_pauses'],resumed=t['entry_restarts'],result=metrics(t),events=len(log),unmatched=len(unresolved),circuits=t['circuit_activations'],
         largest_unmatched=sorted(unresolved,key=lambda x:-abs(x['price_gap_irr']))[:4],
         claims=sum('reviewed_claim' in x for x in ledger),stress_mc=fixed),ledger
 
@@ -92,6 +92,18 @@ def run(folder,dest,terms=None):
             audit[name][start]=ledger
             v=case['result']
             summary[name][start]=[v['return'],v['drawdown'],case['events'],case['unmatched'],case['stress_mc']['loss_share']]
+        if name in ('rc8','issuer','press','combined'):
+            fixed_name=name+'_recovery'
+            cases[fixed_name]={};audit[fixed_name]={};summary[fixed_name]={}
+            for start in ('2023','2025'):
+                m,g=setup(p,model,start,('brake',0))
+                g.recover_flat=True
+                case,ledger=replay(m,g,start,events)
+                cases[fixed_name][start]=case
+                audit[fixed_name][start]=ledger
+                v=case['result']
+                summary[fixed_name][start]=[v['return'],v['drawdown'],case['flat_pauses'],case['resumed'],case['stress_mc']['loss_share']]
+            print('PAIR9 '+json.dumps([name,cases[name],cases[fixed_name]],ensure_ascii=False))
     m=replace(rc4,matched=modes['rc8'])
     p=m,pair[1]
     saved8=json.loads((Path(__file__).parent/'examples/reconciliation-096.json').read_text(encoding='utf-8'))
@@ -101,6 +113,7 @@ def run(folder,dest,terms=None):
     if len(isolated)!=cases['rc8']['2025']['unmatched']:raise ValueError('Incomplete sensitivity')
     print('SENSITIVITY8 '+json.dumps(isolated,ensure_ascii=False))
     normal,g=setup(p,model,'2023',('brake',0))
+    g.recover_flat=True
     t=evaluate(normal,g,trace=True)
     mc=mc100(t['path'])
     if mc!=saved['models']['rc7']['mc'] or metrics(t)!=saved['models']['rc7']['base']:
@@ -109,7 +122,7 @@ def run(folder,dest,terms=None):
     if strict['entries']:raise ValueError('Strict fill')
     restarts={}
     for h in (120,240):
-        rows=scan(p,model,('brake',0),windows(z.p.days,'2025','2026-12-29',h))
+        rows=scan(p,model,('recovery',0),windows(z.p.days,'2025','2026-12-29',h))
         restarts[h]=aggregate(rows)
         audit[str(h)]=rows
     rows=screening(normal)
@@ -122,8 +135,7 @@ def run(folder,dest,terms=None):
     dest.mkdir(exist_ok=True,parents=True)
     for name,obj in [('summary',result),('audit',dict(result,events_detail=list(events.values()),per_security=rows,ledgers=audit))]:
         (dest/(name+'.json')).write_text(json.dumps(obj,ensure_ascii=False,allow_nan=False,indent=2),encoding='utf-8')
-    for label in ('issuer','press','combined'):
-        print('CASE9 '+json.dumps([label,cases[label]],ensure_ascii=False,allow_nan=False))
+    print('RESTART9 '+json.dumps(restarts))
     print('RESULT098 '+json.dumps(dict(events=stats,cases=summary,universe=states,
           alternate=linked),ensure_ascii=False))
 

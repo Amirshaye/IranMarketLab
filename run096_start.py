@@ -39,8 +39,9 @@ def setup(pair,anchor,start,rule):
         lo=max(0,first-1)
         ranks[lo:lo+warm]=anchor.order['industry'][lo:lo+warm]
         m=replace(m,order={**m.order,'industry':ranks})
-    if ramp=='brake':
+    if ramp in ('brake','recovery'):
         limit=Ramp(g,first,0)
+        limit.recover_flat=ramp=='recovery'
         limit.entry_drawdown=CORE['circuit']*2/3
         return m,limit
     return m,Ramp(g,first,ramp)
