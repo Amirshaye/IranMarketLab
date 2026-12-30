@@ -238,7 +238,26 @@ def plan(z,i,rule,positions,nav,cash,risk,paused,policy=None,overlay=None):
     trim=getattr(overlay,'entry_trim',None)
     if trim is not None:
         choices=trim_choices(choices,trim,i,z,policy)
+    ceiling=getattr(overlay,'entry_ceiling',None)
+    if ceiling is not None:
+        choices=cap_orders(choices,ceiling,i,z,policy)
     return choices
+
+
+def cap_orders(choices,ceiling,i,z,policy):
+    """Only decrease completed allocations. No changes to ranking, exits or capacity checks."""
+    result=[]
+    for j,amount,cap in choices:
+        limit=ceiling(i,j)
+        if limit is None:
+            result.append((j,amount,cap))
+            continue
+        if not math.isfinite(limit) or limit<0:
+            raise ValueError('Invalid entry ceiling')
+        adjusted=min(amount,float(limit))
+        if adjusted>=minimum(z,j,policy):
+            result.append((j,adjusted,cap))
+    return result
 
 
 def trim_choices(choices,trim,i,z,policy):
