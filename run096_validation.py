@@ -54,10 +54,19 @@ def extension(args,state):
         return p,rates,args.extra
     return append
 
+def book_attribution(result):
+    by_reason={}
+    for _,_,_,net,reason in result['ledger']:
+        by_reason[reason]=by_reason.get(reason,0.)+float(net)
+    require(len(result['ledger'])==result['completed'] and
+            abs(sum(by_reason.values())-result['closed_pnl_irr'])<=.01,'Closed ledger mismatch')
+    return {reason:round(value,2) for reason,value in by_reason.items()}
+
 def full(pair,depth,day):
     def sim(start='2023',**kw):
         result=evaluate(*pair,start=start,end=day,**kw)
         check_result(result,CORE['capital_irr'])
+        require(result['last_day']==day,'Scenario truncated before latest valid close')
         return result
     t=sim(trace=True)
     b=sim(**scenarios()['combined'])
@@ -74,6 +83,7 @@ def full(pair,depth,day):
         require(abs(.2*raw['open_value_fraction']+shock)<1e-8,'Stress mismatch')
         stress[start]=fixed_terminal(raw['path'],shock)
     return dict(metrics=v,closed_book_irr=book['closed_pnl_irr'],book_exits=book['exits'],
+                book_by_reason_irr=book_attribution(book),book_period=[book['first_day'],book['last_day']],
                 strict_entries=strict['entries'],mc_stress=stress,sessions=t['sessions']),t,book
 
 def validate_lock(model,guard,candidate,old):
@@ -85,8 +95,9 @@ def validate_lock(model,guard,candidate,old):
 
 def audit_prefix(pair,expected,ref=None):
     t=evaluate(*pair,end=PRIOR,trace=True)
-    return dict(metrics=metrics(t)==expected['metrics']['base'],mc=mc100(t['path'])==expected['metrics']['mc'],
-                path=ref is None or t['path']==ref)
+    check=dict(metrics=metrics(t)==expected['metrics']['base'],mc=mc100(t['path'])==expected['metrics']['mc'])
+    if ref is not None:check['path']=t['path']==ref
+    return check
 
 def cohort(pair,old,details,screen):
     rows=screening(pair[0])
@@ -151,7 +162,9 @@ def run(folder,dest):
     save(dest/'validation.json',report)
     save(dest/'universe.json',rows)
     save(dest/'actions.json',list(events.values()))
-    save(dest/'book.json',dict(reference=ab['sales'],candidate=bb['sales']))
+    save(dest/'probe_input.json',dict(snapshot=snap,per_security=[
+        dict(symbol=r['symbol'],refresh_state=r['refresh_state']) for r in rows if r['refresh_state']=='priced'][:3]))
+    save(dest/'book.json',dict(reference=ab['sales'],candidate=bb['sales'],closed=bb['ledger'],days=z.p.days.tolist(),ids=list(z.p.ids)))
     print('EXPERIMENT16 '+json.dumps(trial,allow_nan=False),flush=True)
     print('FINAL16 '+json.dumps({k:v for k,v in report.items() if k!='downside_experiment'},allow_nan=False),flush=True)
 if __name__=='__main__':run(Path(sys.argv[1]),Path(sys.argv[2]))

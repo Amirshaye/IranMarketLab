@@ -83,3 +83,11 @@ class CompressedSession(unittest.TestCase):
         with self.assertRaises(ValueError):list(morning_rows(BytesIO(morning),15))
         with self.assertRaises(ValueError):
             list(morning_rows(BytesIO(b'time,x\n09:10:00,1\n09:09:00,2\n')))
+
+class LedgerTests(unittest.TestCase):
+    def test_partial_proceeds_do_not_count_as_closed_pnl(self):
+        from run096_validation import book_attribution
+        r=dict(ledger=[(3,5,11,-200.,'loss'),(6,9,13,121.,'profit_lock')],completed=2,
+               closed_pnl_irr=-79.,realized_including_partial_irr=1000.)
+        self.assertEqual(book_attribution(r),dict(loss=-200.,profit_lock=121.))
+        with self.assertRaises(ValueError):book_attribution(dict(r,closed_pnl_irr=1000.))
