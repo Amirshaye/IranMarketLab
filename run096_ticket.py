@@ -2,14 +2,14 @@
 from pathlib import Path
 from types import SimpleNamespace
 from collections import deque
-import copy,json,sys,os
+import copy,json,sys
 import numpy as np
 from run096_validation import (ROOT,LOCK,PRIOR,DAY,LATE_TIME,LATE_REVISION,CORE,load_report,collect,
     extension,choose,route,independent,variants,validate_lock,audit_prefix,reconcile,full,
     require,cohort,save,research_checks,evaluate,scenarios)
 from run096_reserve import (PRIMARY,LOCK17,restrict,paired_audit,ledger,stress_info,original_index)
-from prospective096 import independent as reviewed_forward,freeze
-from capacity096 import annual
+from prospective096 import independent as reviewed_forward,initial
+from capacity096 import annual,read_intent
 
 LOCK18=LOCK17+'_sell_p75_20'
 
@@ -98,15 +98,22 @@ def run(folder,dest):
     limits=ceilings(z.p.days,z.p.ids,depth)
     rc18=with_ceiling(rc17,limits)
     for pair in (rc17,rc18):validate_lock(model,guard,pair,old)
-    revision=os.environ.get('GITHUB_SHA','')
-    forecast=dict(status='no_immutable_build_reference',verified_fills=0)
-    if len(revision)==40 and all(c in '0123456789abcdef' for c in revision):
-        forecast=freeze(dest,snap,(model,guard),rc18,lock=LOCK18,commit=revision)
+    # Reproduce the first record without silently writing a replacement on a later run.
+    source=json.loads((ROOT/'docs/validation-096-rc18.json').read_text(encoding='utf-8'))
+    require(source['snapshot']==snap and source['candidate_lock']==LOCK18,'Unexpected session or candidate')
+    revision=source['commit']
+    forecast=source['prospective']
+    payload=dict(mode='RESEARCH_ONLY_NO_TRADE',lock=LOCK18,commit=revision,captured=forecast['captured'],
+                 snapshot=snap,initial_cash_irr=CORE['capital_irr'],baseline=initial((model,guard)),
+                 candidate=initial(rc18))
+    read_intent(json.dumps(payload,sort_keys=True,allow_nan=False).encode(),source)
     a,at,_=full((model,guard),depth,day)
     a['stress_info']=stress_info((model,guard),day)
     recorded=json.loads((ROOT/'docs/validation-096-rc17.json').read_text(encoding='utf-8'))
     prior=compare('rc17',rc17,z,depth,day,a,at,actions)
     data=compare('rc18',rc18,z,depth,day,a,at,actions)
+    require(prior==source['rc17'] and data==source['rc18'] and a==source['baseline'],
+            'Historical metrics or ledger changed')
     audit=reviewed_forward(folder/'forward18',snap['as_of'],expected_lock=LOCK18,expected_commit=revision)
     data['checks']['independent_forward']=audit['accepted']
     rows,coverage=cohort(rc18,old,details,screen)
