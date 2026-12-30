@@ -3,7 +3,8 @@ from __future__ import annotations
 from collections import defaultdict,Counter
 from concurrent.futures import ProcessPoolExecutor
 from zipfile import ZipFile
-import csv,gzip,io,math,re
+from contextlib import ExitStack
+import csv,gzip,math,re
 from evidence import clock,csv_rows,book,END
 from monitor070 import tape,read_tape,instant
 
@@ -71,6 +72,28 @@ def executable(before,after,side):
     except (TypeError,ValueError,KeyError,AttributeError,OverflowError):
         return None
 
+def morning_rows(source,limit=36_000_000):
+    """Bound decoded bytes of the chronological morning slice, not the whole day."""
+    def lines():
+        remaining=limit
+        while True:
+            raw=source.readline(remaining+1)
+            if not raw:return
+            remaining-=len(raw)
+            if remaining<0:raise ValueError('Oversize morning tape')
+            yield raw.decode('utf-8-sig')
+    rows=csv.reader(lines())
+    header=next(rows,None)
+    if not header:raise ValueError('Missing depth header')
+    yield header
+    last=-1
+    for r in rows:
+        t=clock(r[0])
+        if t<last:raise ValueError('Non-chronological live tape')
+        if t>9*3600+30*60:return
+        last=t
+        yield r
+
 def capture_day(args):
     path,day,codes,live_bands=args
     bands=dict(live_bands)
@@ -80,7 +103,7 @@ def capture_day(args):
     completed=set()
     result={}
     stats=Counter()
-    with ZipFile(path) as z:
+    with ZipFile(path) as z, ExitStack() as stack:
         if not live_bands:
             try:
                 for r in csv_rows(z,'archive/'+day+'_static.csv.xz'):
@@ -99,11 +122,9 @@ def capture_day(args):
                 pass
         if live_bands:
             member=z.namelist()[0].split('/')[0]+'/archive/'+day+'.csv.gz'
-            with gzip.open(z.open(member),'rb') as inp:
-                data=inp.read(36_000_001)
-                if len(data)>36_000_000:
-                    raise ValueError('Oversize intraday file')
-            rows=csv.reader(io.StringIO(data.decode('utf-8-sig')))
+            compressed=stack.enter_context(z.open(member))
+            inp=stack.enter_context(gzip.open(compressed,'rb'))
+            rows=morning_rows(inp)
         else:
             rows=csv_rows(z,'archive/'+day+'.csv.xz')
         header=next(rows)

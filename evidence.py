@@ -8,6 +8,7 @@ from dataclasses import replace
 from datetime import date,datetime,timedelta,timezone
 import hashlib
 import json
+import gzip
 import lzma
 import math
 from pathlib import Path
@@ -31,7 +32,8 @@ def csv_rows(z,path):
     info=z.getinfo(prefix+path)
     if info.file_size>25_000_000:
         raise ValueError('Oversize source member')
-    with lzma.open(z.open(info),'rt',encoding='utf-8-sig',newline='') as f:
+    opener=gzip.open if path.endswith('.gz') else lzma.open
+    with z.open(info) as raw, opener(raw,'rt',encoding='utf-8-sig',newline='') as f:
         for i,row in enumerate(csv.reader(f)):
             if i>1200000:
                 raise ValueError('Too many observations')
@@ -216,7 +218,7 @@ def notices(path):
     seen=set()
     with ZipFile(path) as z:
         for name in sorted(z.namelist()):
-            if not name.endswith('_codal.csv.xz'):
+            if not name.endswith(('_codal.csv.xz','_codal.csv.gz')):
                 continue
             for r in csv_rows(z,name.split('/',1)[1]):
                 if not r[0].startswith('codal-') or r[0] in seen:

@@ -27,3 +27,59 @@ class SessionGate(unittest.TestCase):
         self.assertEqual({k for k,v in checks.items() if not v},
             {'paired_positive','book_positive','independent_forward','original_action_complete'})
         self.assertFalse(research_checks(metrics(.1),data,dict(events=0,documented=0))['original_action_complete'])
+
+class ForwardTests(unittest.TestCase):
+    def test_require_external_review(self):
+        from prospective096 import independent
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        with TemporaryDirectory() as d:
+            ts='2026-12-30T14:00:00+03:30'
+            self.assertFalse(independent(d,ts)['accepted'])
+            (Path(d)/'audit.json').write_text('{"passed":true,"independent":true}')
+            with self.assertRaises(ValueError):independent(d,ts)
+
+    def test_no_backdating(self):
+        from prospective096 import recent
+        ts='2026-12-30T14:00:00+03:30'
+        for clock,expected in [('13:59:59',False),('14:15:00',True),('14:15:01',False)]:
+            self.assertIs(recent(ts,instant(f'2026-12-30T{clock}+03:30')),expected)
+
+    def test_both_codal_compressions(self):
+        import gzip,lzma
+        from zipfile import ZipFile
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from evidence import notices
+        text='codal-1,2026-12-30T10:00:00+03:30,,نماد,,,پرداخت سود,123,https://codal.ir/test\n'
+        with TemporaryDirectory() as d:
+            for codec,ext in [(gzip,'gz'),(lzma,'xz')]:
+                path=Path(d)/'test.zip'
+                with ZipFile(path,'w') as z:
+                    z.writestr('root/archive/d_codal.csv.'+ext,codec.compress(text.encode()))
+                self.assertEqual(notices(path)['نماد'][0]['tracing'],'123')
+
+class EntryTests(unittest.TestCase):
+    def test_downside_is_entry_only(self):
+        import numpy as np
+        from downside096 import rank
+        ids=np.arange(100)
+        p=np.zeros((100,4))
+        p[0,2]=-.3
+        p[3,1]=np.nan
+        moved=rank(ids,[p]*3)
+        self.assertEqual(set(moved),set(ids))
+        self.assertGreater(np.where(moved==0)[0][0],0)
+        self.assertGreaterEqual(np.where(moved==3)[0][0],3)
+        self.assertLessEqual(max(abs(ids-moved)),10)
+
+class CompressedSession(unittest.TestCase):
+    def test_limit_applies_to_morning(self):
+        from depth080 import morning_rows
+        from io import BytesIO
+        morning=b'time,price\n09:05:00,1\n09:30:00,2\n09:30:01,3\n'
+        rows=list(morning_rows(BytesIO(morning+b'a'*128),len(morning)))
+        self.assertEqual(len(rows),3)
+        with self.assertRaises(ValueError):list(morning_rows(BytesIO(morning),15))
+        with self.assertRaises(ValueError):
+            list(morning_rows(BytesIO(b'time,x\n09:10:00,1\n09:09:00,2\n')))

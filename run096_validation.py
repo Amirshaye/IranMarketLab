@@ -14,8 +14,10 @@ from run096_compare import (CORE, LATE_TIME, LATE_REVISION, collect, choose, rou
 from review090 import check_result,require
 from evidence import ZONE
 
+from downside096 import challenger
+from prospective096 import LOCK,freeze,independent as reviewed_forward
+
 ROOT=Path(__file__).parent
-LOCK='w120_g10_days20_cut20_pause1'
 DAY='2026-12-30'
 PRIOR=LATE_TIME[:10]
 
@@ -38,9 +40,11 @@ def extension(args,state):
         state.update(as_of=ts,revision=rev,ids=len(quotes),post_close=post,
                      sha256_csv=hashlib.sha256(raw).hexdigest(),
                      quote_status=dict(Counter(v['status'] for v in quotes.values())))
+        valid,first,second=read_day(args.extra,legacy,raw,ts)
+        state['morning']=second['stats']
+        state['same_session_rows']=len(valid)
         if not post:
             return p,rates,args.latest
-        valid,first,second=read_day(args.extra,legacy,raw,ts)
         books[DAY]=first
         depth[DAY]=second
         p,rates=append_close(p,rates,books,details,args.extra,expected_day=DAY,previous_day=PRIOR)
@@ -124,18 +128,30 @@ def run(folder,dest):
     b,bt,bb=full(candidate,depth,day)
     b['paired']=differences(at,bt)['paired']
     checks=research_checks(a['metrics'],b,actions)
+    snap=z.p.stats['final_snapshot']
+    audit=reviewed_forward(folder/'forward',snap['as_of'])
+    checks['independent_forward']=audit['accepted']
+    other=challenger(candidate,pred)
+    validate_lock(model,guard,other,old)
+    trial,trial_trace,_=full(other,depth,day)
+    trial['paired']=differences(at,trial_trace)['paired']
+    trial['checks']=research_checks(a['metrics'],trial,actions)
+    trial['status']='separate_research_no_substitution'
     rows,coverage=cohort(candidate,old,details,screen)
     verified=all(all(c.values()) for c in prefix.values())
+    dest.mkdir(exist_ok=True,parents=True)
+    require(verified,'Historical prefix changed')
+    forecast=freeze(dest,snap,(model,guard),candidate)
     report=dict(version='0.9.6-rc16',entry_lock=LOCK,reference='0.9.2',decision='ABSTAIN',promoted=False,
         historical_holdout_reused=True,latest_input=state,snapshot=z.p.stats['final_snapshot'],prefix=prefix,
         coverage=coverage,baseline=a,candidate=b,original_actions=actions,checks=checks,
+        downside_experiment=trial,
         eligibility=verified and state['post_close'] and all(checks.values()),
-        independent_evidence='No independently reviewed prospective execution record in the input bundle')
-    dest.mkdir(exist_ok=True,parents=True)
+        independent_evidence=audit,prospective=forecast)
     save(dest/'validation.json',report)
     save(dest/'universe.json',rows)
     save(dest/'actions.json',list(events.values()))
     save(dest/'book.json',dict(reference=ab['sales'],candidate=bb['sales']))
-    print('FINAL16 '+json.dumps(report,allow_nan=False),flush=True)
-    require(verified,'Historical prefix changed')
+    print('EXPERIMENT16 '+json.dumps(trial,allow_nan=False),flush=True)
+    print('FINAL16 '+json.dumps({k:v for k,v in report.items() if k!='downside_experiment'},allow_nan=False),flush=True)
 if __name__=='__main__':run(Path(sys.argv[1]),Path(sys.argv[2]))

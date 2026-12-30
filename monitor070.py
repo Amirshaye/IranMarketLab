@@ -109,19 +109,20 @@ def news_and_macro(path,cutoff,oil=None):
     rate_sources={}
     with ZipFile(path) as z:
         for name in sorted(z.namelist()):
-            if not name.endswith(('_news.csv.xz','_codal.csv.xz','_macro.csv.xz')):
+            category=name.rsplit('.',1)[0]
+            if not name.endswith(('.xz','.gz')) or not category.endswith(('_news.csv','_codal.csv','_macro.csv')):
                 continue
             rows=csv_rows(z,name.split('/',1)[1])
             next(rows)
             for r in rows:
-                if name.endswith('_macro.csv.xz'):
+                if category.endswith('_macro.csv'):
                     t=instant(r[0])
                     k={'price_dollar_rl':'usd_irr','geram18':'gold18_irr','ons':'gold_ounce'}.get(r[1])
                     value=num(r[3])
                     if k and t<=cutoff and value and value>0:
                         series[k][t.isoformat()]=(value,r[6])
                     continue
-                is_news=name.endswith('_news.csv.xz')
+                is_news=category.endswith('_news.csv')
                 if r[0] in seen:
                     continue
                 try:

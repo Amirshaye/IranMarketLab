@@ -38,8 +38,10 @@ jobs:
       - run: python run096_validation.py inputs results
       - name: Probe original disclosures without inferring cash terms
         run: |
-          python codal_probe092.py examples/market-report-v0.9.2.json results/codal.json
-          cat results/codal.json
+          if python -c "import json;raise SystemExit(not json.load(open('results/validation.json'))['latest_input']['post_close'])"; then
+            python codal_probe092.py examples/market-report-v0.9.2.json results/codal.json
+            cat results/codal.json
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: validation-096
