@@ -1,4 +1,4 @@
-name: IranMarketLab 0.9.6 paired entry comparison research
+name: IranMarketLab 0.9.6 fixed-policy validation
 on:
   push:
     branches: ['research/v0.9.6']
@@ -32,9 +32,16 @@ jobs:
           curl -fL --retry 2 https://raw.githubusercontent.com/naser0931/codal-dashboard/763c14f74dfb26d6b420a9d20788adb76c1ae37e/database/codal_core_v2.db -o inputs/core.db
           curl -fL --retry 2 https://raw.githubusercontent.com/sepehr071/codal-mcp/ace3e81db645b3ca003cfa4aa7838d579e6ec065/tests/fixtures/decision_1612323.html -o inputs/statements/1612323/1612323.html
           curl -fL --retry 2 https://raw.githubusercontent.com/sepehr071/codal-mcp/ace3e81db645b3ca003cfa4aa7838d579e6ec065/tests/fixtures/decision_1612323_sheet0.html -o inputs/statements/1612323/1612323_sheet0.html
-      - run: python run096_compare.py inputs results
+          pin=$(python -c "import json; print(json.load(open('validation096-pin.json'))[0])")
+          [[ "$pin" =~ ^[0-9a-f]{40}$ ]]
+          curl -fL --retry 2 "https://codeload.github.com/alitamizi/tse-data/zip/$pin" -o inputs/day30.zip
+      - run: python run096_validation.py inputs results
+      - name: Probe original disclosures without inferring cash terms
+        run: |
+          python codal_probe092.py examples/market-report-v0.9.2.json results/codal.json
+          cat results/codal.json
       - uses: actions/upload-artifact@v4
         with:
-          name: compare-096
+          name: validation-096
           path: results/
           if-no-files-found: error

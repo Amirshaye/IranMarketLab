@@ -34,7 +34,7 @@ def legacy_report_path():
         if p.is_file():return p
     raise FileNotFoundError('The verified 0.8 reference report is missing')
 
-def collect(args):
+def collect(args,*,extend=None):
     legacy_report=load_report(legacy_report_path())
     raw,timestamp,revision=tape(args.latest)
     if revision!=args.revision or timestamp!=args.as_of: raise ValueError('Unexpected public snapshot')
@@ -44,12 +44,15 @@ def collect(args):
     day=timestamp[:10]
     books[day]=first;depth[day]=second
     p,rates=append_close(p,rates,books,details,args.latest,expected_day=day,previous_day=args.previous_day)
-    screen=official_screen(p,depth,args.latest)
+    latest=args.latest
+    if extend is not None:
+        p,rates,latest=extend(p,rates,books,depth,details,legacy_report)
+    screen=official_screen(p,depth,latest)
     z=prepare(p);x=features(z,rates);prob,folds=walk(z,x)
     q,qm=queue_model(z,x,books);flags,declines,warnings=walk_warning(z,x)
     quality,weak,fstats,frows=fundamentals(p,depth,args.monthly,args.filings)
     base,legacy=prepare_variant(z,x,prob,q,**PINNED)
-    prior=evaluate(base,legacy,trace=True)
+    prior=evaluate(base,legacy,trace=True,end=str(p.days[-1]))
     ctx=context(z,x,rates,quality,weak,prior['ledger'],legacy.regime)
     ctx.stress=np.minimum(ctx.stress,flags)
     old,lim=variant(base,legacy,x,ctx,PROFILE)
