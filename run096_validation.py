@@ -15,7 +15,13 @@ from review090 import check_result,require
 from evidence import ZONE
 
 from downside096 import challenger
-from prospective096 import LOCK,freeze,independent as reviewed_forward
+from prospective096 import LOCK,independent as reviewed_forward
+from run096 import Capacity
+
+class Reserve(Capacity):
+    """Separate sensitivity only. Reduce the ceiling on new allocations."""
+    def target(self,i):
+        return min(.45,super().target(i))
 
 ROOT=Path(__file__).parent
 DAY='2026-12-30'
@@ -152,7 +158,22 @@ def run(folder,dest):
     verified=all(all(c.values()) for c in prefix.values())
     dest.mkdir(exist_ok=True,parents=True)
     require(verified,'Historical prefix changed')
-    forecast=freeze(dest,snap,(model,guard),candidate)
+    # Keep the original close-time intent. Never replace a same-day forecast.
+    frozen=json.loads((ROOT/'docs/close-096-1400.json').read_text(encoding='utf-8'))
+    require(frozen['entry_lock']==LOCK and frozen['snapshot']['as_of'][:10]==day and
+            frozen['prospective']['status']=='local_paper_intent_only','Unexpected prior intent')
+    forecast=dict(frozen['prospective'],original_run=frozen['run'],as_of=frozen['snapshot']['as_of'])
+    reserve=Reserve(guard,0)
+    for key in ('entry_drawdown','startup','recover_flat'):
+        setattr(reserve,key,getattr(candidate[1],key))
+    rival=(candidate[0],reserve)
+    validate_lock(model,guard,rival,old)
+    extra,ex_trace,_=full(rival,depth,day)
+    extra['paired']=differences(at,ex_trace)['paired']
+    extra['checks']=research_checks(a['metrics'],extra,actions)
+    extra['status']='post_hoc_reserve_sensitivity_only'
+    save(dest/'reserve.json',extra)
+    print('RESERVE16 '+json.dumps(extra,allow_nan=False),flush=True)
     report=dict(version='0.9.6-rc16',entry_lock=LOCK,reference='0.9.2',decision='ABSTAIN',promoted=False,
         historical_holdout_reused=True,latest_input=state,snapshot=z.p.stats['final_snapshot'],prefix=prefix,
         coverage=coverage,baseline=a,candidate=b,original_actions=actions,checks=checks,
