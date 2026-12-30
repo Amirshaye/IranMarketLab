@@ -244,7 +244,7 @@ def entry_pause(overlay,nav,peak):
 
 
 def simulate(z,rule,hold,start,end,cost=BASE_COST,strict=False,*,risk=True,
-             basis='reference',trace=False,lag=0,terminal_haircut=0.,core=False,capital=None,books=None,overlay=None):
+             basis='reference',trace=False,lag=0,terminal_haircut=0.,core=False,capital=None,books=None,overlay=None,action_log=None):
     """Opening proxy. Fills depend on the observed day only as an ex-post feasibility veto."""
     if (hold<1 or not 0<=cost<.10 or basis not in ('reference','raw','matched') or
             not 0<=terminal_haircut<=1 or lag not in (0,1) or rule not in z.order):
@@ -365,6 +365,8 @@ def simulate(z,rule,hold,start,end,cost=BASE_COST,strict=False,*,risk=True,
         for j,pos in list(positions.items()):
             factor = float(z.factor[i,j])
             if abs(factor-1)>1e-8:
+                if action_log is not None:
+                    action_log.append((i,j,float(pos.qty),bool(z.matched[i,j])))
                 events += 1
                 extreme += int(factor>10 or factor<.5)
                 matched += int(z.matched[i,j])

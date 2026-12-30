@@ -39,7 +39,7 @@ def inspect(folder):
         for sym in ['ونیکی','خراسان','سفارس','شبندر','حفارس']:
             codes=db.execute('SELECT ins_code FROM instruments WHERE symbol=?',(sym,)).fetchall()
             for code, in codes:
-                data[sym+str(code)]=[db.execute('SELECT date,old_shares,new_shares FROM share_changes WHERE ins_code=? AND date>=? ORDER BY date',(code,'2024')).fetchall()[:12],db.execute('SELECT date,unadjusted_close,adjusted_close FROM price_adjustments WHERE ins_code=? AND date>=? ORDER BY date',(code,'2024')).fetchall()[:12]]
+                data[sym+str(code)]=[db.execute('SELECT date,old_shares,new_shares FROM share_changes WHERE ins_code=? AND date>=? ORDER BY date',(code,'2024-01-01')).fetchall()[:12],db.execute('SELECT date,unadjusted_close,adjusted_close FROM price_adjustments WHERE ins_code=? AND date>=? ORDER BY date',(code,'2024-01-01')).fetchall()[:12]]
         tables=[v[0] for v in db.execute("SELECT name FROM sqlite_master WHERE type='table'")]
     print('RESULT098 '+json.dumps(dict(data=data,tables=tables,probe=probe(folder)),ensure_ascii=False))
 if __name__=='__main__':inspect(Path(sys.argv[1]))
