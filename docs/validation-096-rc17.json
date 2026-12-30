@@ -1,0 +1,1105 @@
+{
+  "version": "0.9.6-rc17",
+  "reference": "0.9.2",
+  "decision": "ABSTAIN",
+  "promoted": false,
+  "historical_holdout_reused": true,
+  "primary": "reserve_per_order",
+  "latest_input": {
+    "as_of": "2026-12-30T17:09:47+03:30",
+    "revision": "9fc824c15baa6e053928d9ef8df62f338302b250",
+    "ids": 799,
+    "post_close": true,
+    "sha256_csv": "a0790a6079d0ba82d831c71a145dd8b12695a35a61635c300bc6c291720fadfa",
+    "quote_status": {
+      "stale": 744,
+      "older_day": 55
+    },
+    "morning": {
+      "first_bad_depth": 234,
+      "first_buy_queue": 170,
+      "first_sell_queue": 6,
+      "first_no_two_sided_book": 38,
+      "first_two_sided": 197,
+      "first_stale": 47,
+      "second_observed": 197,
+      "buy_possible": 65,
+      "sell_possible": 55,
+      "missing": 107
+    },
+    "same_session_rows": 744
+  },
+  "snapshot": {
+    "as_of": "2026-12-30T17:09:47+03:30",
+    "revision": "9fc824c15baa6e053928d9ef8df62f338302b250",
+    "sha256_csv": "a0790a6079d0ba82d831c71a145dd8b12695a35a61635c300bc6c291720fadfa",
+    "counts": {
+      "priced": 744,
+      "older_day": 55
+    },
+    "ids": 799,
+    "retail_rows": 744
+  },
+  "prefix": {
+    "v092": {
+      "metrics": true,
+      "mc": true,
+      "path": true
+    },
+    "candidate": {
+      "metrics": true,
+      "mc": true
+    }
+  },
+  "coverage": {
+    "filled_proxy": 709,
+    "no_entry": 72,
+    "never_eligible": 12,
+    "blocked_or_small": 6
+  },
+  "baseline": {
+    "metrics": {
+      "base": {
+        "return": 1.2307875601983809,
+        "drawdown": -0.0673029961445557,
+        "completed": 173,
+        "open_positions": 18,
+        "win_rate": 0.5028901734104047,
+        "realized_including_partial_irr": 2298980997.46,
+        "unrealized_irr": 3854956803.53
+      },
+      "combined": {
+        "return": 0.4751631150240867,
+        "drawdown": -0.15317734716914244,
+        "completed": 191,
+        "open_positions": 20,
+        "win_rate": 0.38219895287958117,
+        "realized_including_partial_irr": 1320909572.17,
+        "unrealized_irr": 1054906002.95
+      },
+      "temporal": {
+        "return": 0.7300604365782521,
+        "drawdown": -0.053646110648144174,
+        "completed": 79,
+        "open_positions": 19,
+        "win_rate": 0.4810126582278481,
+        "realized_including_partial_irr": 740170241.03,
+        "unrealized_irr": 2910131941.86
+      },
+      "temporal_stress": {
+        "return": 0.31857643749536635,
+        "drawdown": -0.10903934456180531,
+        "completed": 87,
+        "open_positions": 20,
+        "win_rate": 0.3103448275862069,
+        "realized_including_partial_irr": 577843099.72,
+        "unrealized_irr": 1015039087.76
+      },
+      "book": {
+        "return": 0.025112260996343894,
+        "drawdown": -0.0071384891188596145,
+        "completed": 6,
+        "open_positions": 14,
+        "win_rate": 0.5,
+        "realized_including_partial_irr": -25134501.28,
+        "unrealized_irr": 150695806.26
+      },
+      "mc": {
+        "paths": 100000,
+        "horizon": 240,
+        "block": 20,
+        "seed": 909,
+        "return_p05_p50_p95": [
+          0.04409070438356247,
+          0.22855785111410865,
+          0.5109918712203262
+        ],
+        "drawdown_p05_p50_p95": [
+          -0.06343273178049169,
+          -0.03398923158513367,
+          -0.01636407912316229
+        ],
+        "loss_share": 0.01481,
+        "dd_beyond_10_share": 0.00184
+      }
+    },
+    "closed_book_irr": -26075952.51,
+    "book_exits": {
+      "loss": 4,
+      "profit_lock": 2
+    },
+    "book_by_reason_irr": {
+      "loss": -29283736.93,
+      "profit_lock": 3207784.42
+    },
+    "book_period": [
+      "2026-10-03",
+      "2026-12-30"
+    ],
+    "strict_entries": 0,
+    "mc_stress": {
+      "2023": {
+        "paths": 100000,
+        "loss_share": 0.42629,
+        "dd_beyond_10_share": 1,
+        "terminal_return": -0.10134537242548547
+      },
+      "2025": {
+        "paths": 100000,
+        "loss_share": 0.18205,
+        "dd_beyond_10_share": 1,
+        "terminal_return": -0.10163990810271362
+      }
+    },
+    "sessions": 897,
+    "stress_info": {
+      "without_terminal": -0.09739322972391651,
+      "end_vs_peak": -0.008236604147747184,
+      "open_fraction": 0.5081995405135673,
+      "end_stress_vs_peak": -0.1090393445618052
+    }
+  },
+  "original_actions": {
+    "events": 4622,
+    "documented": 0,
+    "archive_exact": 1866,
+    "notices": 73,
+    "contemporaneous_shares": 0,
+    "share_records": 0,
+    "chain_links": 3,
+    "additional_shares": 0,
+    "reviewed": 0
+  },
+  "checks": {
+    "holdout_gain": true,
+    "holdout_risk": true,
+    "stress_gain": true,
+    "stress_risk": true,
+    "paired_positive": false,
+    "book_positive": false,
+    "independent_forward": false,
+    "original_action_complete": false
+  },
+  "candidate_lock": "w120_g10_days20_cut20_pause1_reserve_per_order_95",
+  "prospective": {
+    "status": "local_paper_intent_only",
+    "captured": "2026-12-30T17:20:23.766235+03:30",
+    "sha256": "8cf0fb12b987a635066b94b510d53b10f1366562496bf95ea03d2abe10b91232",
+    "baseline": 20,
+    "candidate": 20,
+    "verified_fills": 0
+  },
+  "original_probe": [
+    {
+      "symbol": "خکرمان",
+      "tracing": "1649273",
+      "status": "<urlopen error timed out>"
+    },
+    {
+      "symbol": "خکرمان",
+      "tracing": "1660559",
+      "status": "<urlopen error timed out>"
+    },
+    {
+      "symbol": "وفیروزه",
+      "tracing": "1659799",
+      "status": "<urlopen error timed out>"
+    }
+  ],
+  "missing_with_links": 73,
+  "experiments": {
+    "rc16": {
+      "metrics": {
+        "base": {
+          "return": 1.2321376592943096,
+          "drawdown": -0.06416218602060986,
+          "completed": 175,
+          "open_positions": 20,
+          "win_rate": 0.48,
+          "realized_including_partial_irr": 2283366262.04,
+          "unrealized_irr": 3877322034.44
+        },
+        "combined": {
+          "return": 0.4944705687236195,
+          "drawdown": -0.15115134363020977,
+          "completed": 174,
+          "open_positions": 20,
+          "win_rate": 0.40804597701149425,
+          "realized_including_partial_irr": 1244733225.36,
+          "unrealized_irr": 1227619618.26
+        },
+        "temporal": {
+          "return": 0.8622041287832631,
+          "drawdown": -0.05145168097349673,
+          "completed": 70,
+          "open_positions": 20,
+          "win_rate": 0.45714285714285713,
+          "realized_including_partial_irr": 884767349.17,
+          "unrealized_irr": 3426253294.75
+        },
+        "temporal_stress": {
+          "return": 0.37245293414068104,
+          "drawdown": -0.11133013742091646,
+          "completed": 84,
+          "open_positions": 19,
+          "win_rate": 0.35714285714285715,
+          "realized_including_partial_irr": 490979732.27,
+          "unrealized_irr": 1371284938.44
+        },
+        "book": {
+          "return": 0.020988096506344034,
+          "drawdown": -0.0060636163104107466,
+          "completed": 6,
+          "open_positions": 15,
+          "win_rate": 0.5,
+          "realized_including_partial_irr": -21729967.03,
+          "unrealized_irr": 126670449.56
+        },
+        "mc": {
+          "paths": 100000,
+          "horizon": 240,
+          "block": 20,
+          "seed": 909,
+          "return_p05_p50_p95": [
+            0.04465831071538658,
+            0.22802348175091902,
+            0.5124065041235136
+          ],
+          "drawdown_p05_p50_p95": [
+            -0.06304784401703442,
+            -0.03378765014059959,
+            -0.01701451587348446
+          ],
+          "loss_share": 0.01418,
+          "dd_beyond_10_share": 0.00173
+        }
+      },
+      "closed_book_irr": -22671418.26,
+      "book_exits": {
+        "loss": 4,
+        "profit_lock": 2
+      },
+      "book_by_reason_irr": {
+        "loss": -25879202.68,
+        "profit_lock": 3207784.42
+      },
+      "book_period": [
+        "2026-10-03",
+        "2026-12-30"
+      ],
+      "strict_entries": 0,
+      "mc_stress": {
+        "2023": {
+          "paths": 100000,
+          "loss_share": 0.41643,
+          "dd_beyond_10_share": 1,
+          "terminal_return": -0.10105653865080855
+        },
+        "2025": {
+          "paths": 100000,
+          "loss_share": 0.15096,
+          "dd_beyond_10_share": 1,
+          "terminal_return": -0.10220238465947773
+        }
+      },
+      "sessions": 897,
+      "paired": {
+        "block_sessions": 20,
+        "replicates": 10000,
+        "mean_daily_excess_bp": 0.13173109884704468,
+        "interval95_bp": [
+          -0.4655732705621138,
+          0.7447368176213465
+        ]
+      },
+      "unscaled": {
+        "block_sessions": 20,
+        "replicates": 10000,
+        "mean_daily_excess_bp": 0.006395576872634937,
+        "interval95_bp": [
+          -0.6109294254641217,
+          0.6414431592105474
+        ]
+      },
+      "stress_info": {
+        "without_terminal": -0.07653275913421609,
+        "end_vs_peak": -0.01016682669398361,
+        "open_fraction": 0.5110119232973878,
+        "end_stress_vs_peak": -0.11133013742091635
+      },
+      "checks": {
+        "holdout_gain": true,
+        "holdout_risk": true,
+        "stress_gain": true,
+        "stress_risk": false,
+        "paired_positive": false,
+        "book_positive": false,
+        "independent_forward": false,
+        "original_action_complete": false
+      },
+      "independent_evidence": {
+        "accepted": false,
+        "verified_fills": 0,
+        "reason": "missing_independent_audit"
+      },
+      "closed_trades": [
+        {
+          "code": "8175784894140974",
+          "start": "2026-10-12",
+          "end": "2026-10-27",
+          "sessions": 12,
+          "pnl": -22696895,
+          "reason": "loss"
+        },
+        {
+          "code": "49054891736433700",
+          "start": "2026-10-05",
+          "end": "2026-11-10",
+          "sessions": 27,
+          "pnl": -2120337.48,
+          "reason": "loss"
+        },
+        {
+          "code": "46934177065273437",
+          "start": "2026-10-04",
+          "end": "2026-12-05",
+          "sessions": 45,
+          "pnl": 1176833.1,
+          "reason": "profit_lock"
+        },
+        {
+          "code": "59612098290740355",
+          "start": "2026-10-27",
+          "end": "2026-12-07",
+          "sessions": 30,
+          "pnl": 2030951.32,
+          "reason": "profit_lock"
+        },
+        {
+          "code": "62977319271289925",
+          "start": "2026-10-21",
+          "end": "2026-12-19",
+          "sessions": 42,
+          "pnl": -2522746.83,
+          "reason": "loss"
+        },
+        {
+          "code": "16693610252404739",
+          "start": "2026-11-16",
+          "end": "2026-12-28",
+          "sessions": 29,
+          "pnl": 1460776.62,
+          "reason": "loss"
+        }
+      ]
+    },
+    "reserve_per_order": {
+      "metrics": {
+        "base": {
+          "return": 1.204914568321997,
+          "drawdown": -0.06332271118574095,
+          "completed": 174,
+          "open_positions": 20,
+          "win_rate": 0.4827586206896552,
+          "realized_including_partial_irr": 2218907997.56,
+          "unrealized_irr": 3805664844.05
+        },
+        "combined": {
+          "return": 0.4546606182124273,
+          "drawdown": -0.15765511760563145,
+          "completed": 175,
+          "open_positions": 20,
+          "win_rate": 0.4057142857142857,
+          "realized_including_partial_irr": 1109779114.42,
+          "unrealized_irr": 1163523976.64
+        },
+        "temporal": {
+          "return": 0.8127607663823795,
+          "drawdown": -0.04989756357938535,
+          "completed": 71,
+          "open_positions": 20,
+          "win_rate": 0.4647887323943662,
+          "realized_including_partial_irr": 844274185.93,
+          "unrealized_irr": 3219529645.98
+        },
+        "temporal_stress": {
+          "return": 0.34025509816569377,
+          "drawdown": -0.10791898785782683,
+          "completed": 87,
+          "open_positions": 20,
+          "win_rate": 0.367816091954023,
+          "realized_including_partial_irr": 496010102.25,
+          "unrealized_irr": 1205265388.58
+        },
+        "book": {
+          "return": 0.02121506545634233,
+          "drawdown": -0.005836685760267968,
+          "completed": 6,
+          "open_positions": 15,
+          "win_rate": 0.5,
+          "realized_including_partial_irr": -20595122.28,
+          "unrealized_irr": 126670449.56
+        },
+        "mc": {
+          "paths": 100000,
+          "horizon": 240,
+          "block": 20,
+          "seed": 909,
+          "return_p05_p50_p95": [
+            0.044225091763351834,
+            0.2241067768850954,
+            0.5035269976888012
+          ],
+          "drawdown_p05_p50_p95": [
+            -0.06239877408747725,
+            -0.033281148078262934,
+            -0.016791738144349474
+          ],
+          "loss_share": 0.01408,
+          "dd_beyond_10_share": 0.00151
+        }
+      },
+      "closed_book_irr": -21536573.51,
+      "book_exits": {
+        "loss": 4,
+        "profit_lock": 2
+      },
+      "book_by_reason_irr": {
+        "loss": -24744357.93,
+        "profit_lock": 3207784.42
+      },
+      "book_period": [
+        "2026-10-03",
+        "2026-12-30"
+      ],
+      "strict_entries": 0,
+      "mc_stress": {
+        "2023": {
+          "paths": 100000,
+          "loss_share": 0.42799,
+          "dd_beyond_10_share": 0.77825,
+          "terminal_return": -0.0972374025228332
+        },
+        "2025": {
+          "paths": 100000,
+          "loss_share": 0.15692,
+          "dd_beyond_10_share": 1,
+          "terminal_return": -0.10010619463050008
+        }
+      },
+      "sessions": 897,
+      "paired": {
+        "block_sessions": 20,
+        "replicates": 10000,
+        "mean_daily_excess_bp": 0.14983976722071699,
+        "interval95_bp": [
+          -0.43397972741356805,
+          0.7678453787411988
+        ]
+      },
+      "unscaled": {
+        "block_sessions": 20,
+        "replicates": 10000,
+        "mean_daily_excess_bp": -0.1321097124995433,
+        "interval95_bp": [
+          -0.7459528254308955,
+          0.4962712020803036
+        ]
+      },
+      "stress_info": {
+        "without_terminal": -0.07337795240125644,
+        "end_vs_peak": -0.00868190577678074,
+        "open_fraction": 0.5005309731524998,
+        "end_stress_vs_peak": -0.10791898785782661
+      },
+      "checks": {
+        "holdout_gain": true,
+        "holdout_risk": true,
+        "stress_gain": true,
+        "stress_risk": true,
+        "paired_positive": false,
+        "book_positive": false,
+        "independent_forward": false,
+        "original_action_complete": false
+      },
+      "independent_evidence": {
+        "accepted": false,
+        "verified_fills": 0,
+        "reason": "missing_independent_audit"
+      },
+      "closed_trades": [
+        {
+          "code": "8175784894140974",
+          "start": "2026-10-12",
+          "end": "2026-10-27",
+          "sessions": 12,
+          "pnl": -21562050.25,
+          "reason": "loss"
+        },
+        {
+          "code": "49054891736433700",
+          "start": "2026-10-05",
+          "end": "2026-11-10",
+          "sessions": 27,
+          "pnl": -2120337.48,
+          "reason": "loss"
+        },
+        {
+          "code": "46934177065273437",
+          "start": "2026-10-04",
+          "end": "2026-12-05",
+          "sessions": 45,
+          "pnl": 1176833.1,
+          "reason": "profit_lock"
+        },
+        {
+          "code": "59612098290740355",
+          "start": "2026-10-27",
+          "end": "2026-12-07",
+          "sessions": 30,
+          "pnl": 2030951.32,
+          "reason": "profit_lock"
+        },
+        {
+          "code": "62977319271289925",
+          "start": "2026-10-21",
+          "end": "2026-12-19",
+          "sessions": 42,
+          "pnl": -2522746.83,
+          "reason": "loss"
+        },
+        {
+          "code": "16693610252404739",
+          "start": "2026-11-16",
+          "end": "2026-12-28",
+          "sessions": 29,
+          "pnl": 1460776.62,
+          "reason": "loss"
+        }
+      ]
+    },
+    "liquid_exit": {
+      "metrics": {
+        "base": {
+          "return": 1.2100160448669968,
+          "drawdown": -0.06332271118574095,
+          "completed": 174,
+          "open_positions": 20,
+          "win_rate": 0.4827586206896552,
+          "realized_including_partial_irr": 2244275908.19,
+          "unrealized_irr": 3805804316.15
+        },
+        "combined": {
+          "return": 0.47344882786742737,
+          "drawdown": -0.15765511760563145,
+          "completed": 176,
+          "open_positions": 19,
+          "win_rate": 0.4034090909090909,
+          "realized_including_partial_irr": 1115070312.42,
+          "unrealized_irr": 1252173826.91
+        },
+        "temporal": {
+          "return": 0.8171656504268126,
+          "drawdown": -0.04989756357938535,
+          "completed": 71,
+          "open_positions": 20,
+          "win_rate": 0.4647887323943662,
+          "realized_including_partial_irr": 846622013.55,
+          "unrealized_irr": 3239206238.58
+        },
+        "temporal_stress": {
+          "return": 0.3529048192056936,
+          "drawdown": -0.10475743596404208,
+          "completed": 88,
+          "open_positions": 18,
+          "win_rate": 0.36363636363636365,
+          "realized_including_partial_irr": 492715724.75,
+          "unrealized_irr": 1271808371.28
+        },
+        "book": {
+          "return": 0.012538114323343175,
+          "drawdown": -0.005751875276400864,
+          "completed": 5,
+          "open_positions": 14,
+          "win_rate": 0.4,
+          "realized_including_partial_irr": -20286222.36,
+          "unrealized_irr": 82976793.97
+        },
+        "mc": {
+          "paths": 100000,
+          "horizon": 240,
+          "block": 20,
+          "seed": 909,
+          "return_p05_p50_p95": [
+            0.04436260623947743,
+            0.22479021758159057,
+            0.5057058003156455
+          ],
+          "drawdown_p05_p50_p95": [
+            -0.06239877408747725,
+            -0.03328054780292844,
+            -0.01679058590125237
+          ],
+          "loss_share": 0.01406,
+          "dd_beyond_10_share": 0.00151
+        }
+      },
+      "closed_book_irr": -21227673.58,
+      "book_exits": {
+        "loss": 4,
+        "profit_lock": 1
+      },
+      "book_by_reason_irr": {
+        "loss": -22404506.68,
+        "profit_lock": 1176833.1
+      },
+      "book_period": [
+        "2026-10-03",
+        "2026-12-30"
+      ],
+      "strict_entries": 0,
+      "mc_stress": {
+        "2023": {
+          "paths": 100000,
+          "loss_share": 0.40669,
+          "dd_beyond_10_share": 0.70009,
+          "terminal_return": -0.09368026398848617
+        },
+        "2025": {
+          "paths": 100000,
+          "loss_share": 0.14602,
+          "dd_beyond_10_share": 0.66234,
+          "terminal_return": -0.09640255067219439
+        }
+      },
+      "sessions": 897,
+      "paired": {
+        "block_sessions": 20,
+        "replicates": 10000,
+        "mean_daily_excess_bp": 0.17550365826691106,
+        "interval95_bp": [
+          -0.4122028014307776,
+          0.8004604704222207
+        ]
+      },
+      "unscaled": {
+        "block_sessions": 20,
+        "replicates": 10000,
+        "mean_daily_excess_bp": -0.10628792563850499,
+        "interval95_bp": [
+          -0.7131401510279984,
+          0.5203964339613927
+        ]
+      },
+      "stress_info": {
+        "without_terminal": -0.07337795240125644,
+        "end_vs_peak": -0.009246247096052485,
+        "open_fraction": 0.48201275336097094,
+        "end_stress_vs_peak": -0.10475743596404186
+      },
+      "checks": {
+        "holdout_gain": true,
+        "holdout_risk": true,
+        "stress_gain": true,
+        "stress_risk": true,
+        "paired_positive": false,
+        "book_positive": false,
+        "independent_forward": false,
+        "original_action_complete": false
+      }
+    },
+    "downside": {
+      "metrics": {
+        "base": {
+          "return": 1.205005291366064,
+          "drawdown": -0.06313682645278673,
+          "completed": 174,
+          "open_positions": 20,
+          "win_rate": 0.4827586206896552,
+          "realized_including_partial_irr": 2219653057.11,
+          "unrealized_irr": 3805373399.72
+        },
+        "combined": {
+          "return": 0.44479542355818347,
+          "drawdown": -0.1576816384001577,
+          "completed": 176,
+          "open_positions": 20,
+          "win_rate": 0.4034090909090909,
+          "realized_including_partial_irr": 1143616818.19,
+          "unrealized_irr": 1080360299.6
+        },
+        "temporal": {
+          "return": 0.811624279328379,
+          "drawdown": -0.049583230272394974,
+          "completed": 71,
+          "open_positions": 20,
+          "win_rate": 0.4647887323943662,
+          "realized_including_partial_irr": 841067213.79,
+          "unrealized_irr": 3217054182.85
+        },
+        "temporal_stress": {
+          "return": 0.3397480354884177,
+          "drawdown": -0.10791251891381426,
+          "completed": 87,
+          "open_positions": 20,
+          "win_rate": 0.367816091954023,
+          "realized_including_partial_irr": 493988728.63,
+          "unrealized_irr": 1204751448.82
+        },
+        "book": {
+          "return": 0.02121506545634233,
+          "drawdown": -0.005836685760267968,
+          "completed": 6,
+          "open_positions": 15,
+          "win_rate": 0.5,
+          "realized_including_partial_irr": -20595122.28,
+          "unrealized_irr": 126670449.56
+        },
+        "mc": {
+          "paths": 100000,
+          "horizon": 240,
+          "block": 20,
+          "seed": 909,
+          "return_p05_p50_p95": [
+            0.044509838492359975,
+            0.22417540194626073,
+            0.5036832089397935
+          ],
+          "drawdown_p05_p50_p95": [
+            -0.062161628188025266,
+            -0.03308246837574347,
+            -0.016614500467693576
+          ],
+          "loss_share": 0.01394,
+          "dd_beyond_10_share": 0.00153
+        }
+      },
+      "closed_book_irr": -21536573.51,
+      "book_exits": {
+        "loss": 4,
+        "profit_lock": 2
+      },
+      "book_by_reason_irr": {
+        "loss": -24744357.93,
+        "profit_lock": 3207784.42
+      },
+      "book_period": [
+        "2026-10-03",
+        "2026-12-30"
+      ],
+      "strict_entries": 0,
+      "mc_stress": {
+        "2023": {
+          "paths": 100000,
+          "loss_share": 0.45112,
+          "dd_beyond_10_share": 1,
+          "terminal_return": -0.10194733152456714
+        },
+        "2025": {
+          "paths": 100000,
+          "loss_share": 0.15695,
+          "dd_beyond_10_share": 1,
+          "terminal_return": -0.1001005401422852
+        }
+      },
+      "sessions": 897,
+      "paired": {
+        "block_sessions": 20,
+        "replicates": 10000,
+        "mean_daily_excess_bp": 0.17580105554914952,
+        "interval95_bp": [
+          -0.41480247946705334,
+          0.7976716921147711
+        ]
+      },
+      "unscaled": {
+        "block_sessions": 20,
+        "replicates": 10000,
+        "mean_daily_excess_bp": -0.13215173744983125,
+        "interval95_bp": [
+          -0.746479208261247,
+          0.49953581121843715
+        ]
+      },
+      "stress_info": {
+        "without_terminal": -0.07303286124046116,
+        "end_vs_peak": -0.008680946172324844,
+        "open_fraction": 0.5005027007114258,
+        "end_stress_vs_peak": -0.10791251891381426
+      },
+      "checks": {
+        "holdout_gain": true,
+        "holdout_risk": true,
+        "stress_gain": true,
+        "stress_risk": true,
+        "paired_positive": false,
+        "book_positive": false,
+        "independent_forward": false,
+        "original_action_complete": false
+      }
+    },
+    "gap": {
+      "metrics": {
+        "base": {
+          "return": 0.8029926432544909,
+          "drawdown": -0.04438528195753244,
+          "completed": 176,
+          "open_positions": 20,
+          "win_rate": 0.4659090909090909,
+          "realized_including_partial_irr": 1377411412.77,
+          "unrealized_irr": 2637551803.5
+        },
+        "combined": {
+          "return": 0.23650763949360432,
+          "drawdown": -0.14045089769082897,
+          "completed": 161,
+          "open_positions": 20,
+          "win_rate": 0.3105590062111801,
+          "realized_including_partial_irr": 419860764.13,
+          "unrealized_irr": 762677433.34
+        },
+        "temporal": {
+          "return": 0.5376361892997146,
+          "drawdown": -0.03842699202456967,
+          "completed": 70,
+          "open_positions": 20,
+          "win_rate": 0.4714285714285714,
+          "realized_including_partial_irr": 451855473.55,
+          "unrealized_irr": 2236325472.95
+        },
+        "temporal_stress": {
+          "return": 0.26348075880984423,
+          "drawdown": -0.08378091159724033,
+          "completed": 81,
+          "open_positions": 20,
+          "win_rate": 0.32098765432098764,
+          "realized_including_partial_irr": 313577420.82,
+          "unrealized_irr": 1003826373.23
+        },
+        "book": {
+          "return": 0.02338000005634311,
+          "drawdown": -0.003672117435824296,
+          "completed": 6,
+          "open_positions": 15,
+          "win_rate": 0.5,
+          "realized_including_partial_irr": -9770449.28,
+          "unrealized_irr": 126670449.56
+        },
+        "mc": {
+          "paths": 100000,
+          "horizon": 240,
+          "block": 20,
+          "seed": 909,
+          "return_p05_p50_p95": [
+            0.03155750991653017,
+            0.16205583773373256,
+            0.3600879700830207
+          ],
+          "drawdown_p05_p50_p95": [
+            -0.04644106835032656,
+            -0.025132705835945623,
+            -0.01308056178624408
+          ],
+          "loss_share": 0.01488,
+          "dd_beyond_10_share": 0.00004
+        }
+      },
+      "closed_book_irr": -10711900.51,
+      "book_exits": {
+        "loss": 4,
+        "profit_lock": 2
+      },
+      "book_by_reason_irr": {
+        "loss": -13919684.93,
+        "profit_lock": 3207784.42
+      },
+      "book_period": [
+        "2026-10-03",
+        "2026-12-30"
+      ],
+      "strict_entries": 0,
+      "mc_stress": {
+        "2023": {
+          "paths": 100000,
+          "loss_share": 0.51624,
+          "dd_beyond_10_share": 0.21154,
+          "terminal_return": -0.07203583307403016
+        },
+        "2025": {
+          "paths": 100000,
+          "loss_share": 0.13868,
+          "dd_beyond_10_share": 0.1799,
+          "terminal_return": -0.07814609403531192
+        }
+      },
+      "sessions": 897,
+      "paired": {
+        "block_sessions": 20,
+        "replicates": 10000,
+        "mean_daily_excess_bp": -1.1282028333804242,
+        "interval95_bp": [
+          -2.034160044706612,
+          -0.268842280880153
+        ]
+      },
+      "unscaled": {
+        "block_sessions": 20,
+        "replicates": 10000,
+        "mean_daily_excess_bp": -2.3965263372470273,
+        "interval95_bp": [
+          -3.817039729477854,
+          -1.0445651586849787
+        ]
+      },
+      "stress_info": {
+        "without_terminal": -0.0580460103021766,
+        "end_vs_peak": -0.006112484337777779,
+        "open_fraction": 0.390730470176559,
+        "end_stress_vs_peak": -0.08378091159724022
+      },
+      "checks": {
+        "holdout_gain": false,
+        "holdout_risk": true,
+        "stress_gain": false,
+        "stress_risk": true,
+        "paired_positive": false,
+        "book_positive": false,
+        "independent_forward": false,
+        "original_action_complete": false
+      }
+    },
+    "confirmation": {
+      "metrics": {
+        "base": {
+          "return": 0.8525300321591613,
+          "drawdown": -0.05919637132736244,
+          "completed": 170,
+          "open_positions": 20,
+          "win_rate": 0.4764705882352941,
+          "realized_including_partial_irr": 1662956255.69,
+          "unrealized_irr": 2599693905.11
+        },
+        "combined": {
+          "return": 0.29319500398411646,
+          "drawdown": -0.11467773416700289,
+          "completed": 170,
+          "open_positions": 20,
+          "win_rate": 0.3411764705882353,
+          "realized_including_partial_irr": 611633778.76,
+          "unrealized_irr": 854341241.16
+        },
+        "temporal": {
+          "return": 0.5875052554221674,
+          "drawdown": -0.045464724434678194,
+          "completed": 70,
+          "open_positions": 20,
+          "win_rate": 0.4714285714285714,
+          "realized_including_partial_irr": 712340218.17,
+          "unrealized_irr": 2225186058.94
+        },
+        "temporal_stress": {
+          "return": 0.29042806791141884,
+          "drawdown": -0.0829203476450705,
+          "completed": 86,
+          "open_positions": 20,
+          "win_rate": 0.37209302325581395,
+          "realized_including_partial_irr": 621582369.84,
+          "unrealized_irr": 830557969.72
+        },
+        "book": {
+          "return": 0.02338000005634311,
+          "drawdown": -0.003672117435824296,
+          "completed": 6,
+          "open_positions": 15,
+          "win_rate": 0.5,
+          "realized_including_partial_irr": -9770449.28,
+          "unrealized_irr": 126670449.56
+        },
+        "mc": {
+          "paths": 100000,
+          "horizon": 240,
+          "block": 20,
+          "seed": 909,
+          "return_p05_p50_p95": [
+            0.02686178720020765,
+            0.17151304554653968,
+            0.3818462239371642
+          ],
+          "drawdown_p05_p50_p95": [
+            -0.058500934802989527,
+            -0.030245188073302343,
+            -0.014262943013294792
+          ],
+          "loss_share": 0.02119,
+          "dd_beyond_10_share": 0.00104
+        }
+      },
+      "closed_book_irr": -10711900.51,
+      "book_exits": {
+        "loss": 4,
+        "profit_lock": 2
+      },
+      "book_by_reason_irr": {
+        "loss": -13919684.93,
+        "profit_lock": 3207784.42
+      },
+      "book_period": [
+        "2026-10-03",
+        "2026-12-30"
+      ],
+      "strict_entries": 0,
+      "mc_stress": {
+        "2023": {
+          "paths": 100000,
+          "loss_share": 0.47806,
+          "dd_beyond_10_share": 0.29951,
+          "terminal_return": -0.07811844739826346
+        },
+        "2025": {
+          "paths": 100000,
+          "loss_share": 0.11852,
+          "dd_beyond_10_share": 0.18719,
+          "terminal_return": -0.0775592947987982
+        }
+      },
+      "sessions": 897,
+      "paired": {
+        "block_sessions": 20,
+        "replicates": 10000,
+        "mean_daily_excess_bp": -0.6395598791968945,
+        "interval95_bp": [
+          -1.6113440619399562,
+          0.3390169615839624
+        ]
+      },
+      "unscaled": {
+        "block_sessions": 20,
+        "replicates": 10000,
+        "mean_daily_excess_bp": -2.0922689761062494,
+        "interval95_bp": [
+          -3.4092845374007292,
+          -0.8658931317132056
+        ]
+      },
+      "stress_info": {
+        "without_terminal": -0.06018514020833532,
+        "end_vs_peak": -0.005811812961032503,
+        "open_fraction": 0.38779647399399053,
+        "end_stress_vs_peak": -0.08292034764507039
+      },
+      "checks": {
+        "holdout_gain": false,
+        "holdout_risk": true,
+        "stress_gain": false,
+        "stress_risk": true,
+        "paired_positive": false,
+        "book_positive": false,
+        "independent_forward": false,
+        "original_action_complete": false
+      }
+    }
+  },
+  "run": 52762978615,
+  "commit": "5070095e15648ef7850bf6ef65206c0f8e5bac8e",
+  "tests": 229
+}

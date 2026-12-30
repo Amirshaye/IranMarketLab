@@ -1,13 +1,13 @@
 """RC17: test smaller orders without reallocating the reserve or changing exits."""
 from pathlib import Path
 from types import SimpleNamespace
-import copy,json,sys,os
+import copy,json,sys
 import numpy as np
 from run096_validation import (ROOT,LOCK,PRIOR,DAY,LATE_TIME,LATE_REVISION,CORE,load_report,collect,
     extension,choose,route,independent,variants,validate_lock,audit_prefix,reconcile,full,
     differences,require,cohort,save,research_checks,evaluate,scenarios)
-from prospective096 import independent as reviewed_forward,freeze,LOCK_COMMIT
-from probe096 import probe
+from prospective096 import independent as reviewed_forward,LOCK_COMMIT
+from capacity096 import supplement
 from evidence import notices
 
 PRIMARY='reserve_per_order'
@@ -117,13 +117,11 @@ def run(folder,dest):
     signals=sell_history(z.p.days,z.p.ids,depth)
     selected=restrict(candidate,PRIMARY,x,signals)
     validate_lock(model,guard,selected,old)
-    revision=os.environ.get('GITHUB_SHA','')
-    forecast=dict(status='no_immutable_build_reference',verified_fills=0)
-    if len(revision)==40 and all(c in '0123456789abcdef' for c in revision):
-        forecast=freeze(dest,snap,(model,guard),selected,lock=LOCK17,commit=revision)
-    targets=list(dict.fromkeys(str(v['tracing']) for e in reversed(missing) for v in e['candidates']))[:3]
-    originals=probe(folder,targets,source=args.latest)
-    print('ORIGINAL17 '+json.dumps(originals),flush=True)
+    recorded=json.loads((ROOT/'docs/validation-096-rc17.json').read_text(encoding='utf-8'))
+    require(recorded['snapshot']==snap,'Wrong original session')
+    revision=recorded['commit']
+    forecast=recorded['prospective']
+    originals=recorded['original_probe']
     a,at,_=full((model,guard),depth,day)
     a['stress_info']=stress_info((model,guard),day)
     sell=signals
@@ -142,6 +140,8 @@ def run(folder,dest):
             data['checks']['independent_forward']=audit['accepted']
             data['closed_trades']=ledger(z,book)
             if name==PRIMARY:
+                require(data==recorded['experiments'][PRIMARY],'RC17 historical comparison changed')
+                supplement(dest,folder,z,(model,guard),selected,old,details,screen,depth,day,actions,a,at,trace)
                 rows,coverage=cohort(pair,old,details,screen)
                 save(dest/'per-security.json',rows)
         experiments[name]=data
