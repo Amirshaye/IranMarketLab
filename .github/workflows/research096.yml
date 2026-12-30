@@ -35,15 +35,9 @@ jobs:
           pin=$(python -c "import json; print(json.load(open('validation096-pin.json'))[0])")
           [[ "$pin" =~ ^[0-9a-f]{40}$ ]]
           curl -fL --retry 2 "https://codeload.github.com/alitamizi/tse-data/zip/$pin" -o inputs/day30.zip
-      - run: python run096_validation.py inputs results
-      - name: Probe original disclosures without inferring cash terms
-        run: |
-          if python -c "import json;raise SystemExit(not json.load(open('results/validation.json'))['latest_input']['post_close'])"; then
-            python codal_probe092.py results/probe_input.json results/codal.json
-            cat results/codal.json
-          fi
+      - run: python run096_reserve.py inputs results
       - uses: actions/upload-artifact@v4
         with:
-          name: validation-096
+          name: research-096-rc17
           path: results/
           if-no-files-found: error

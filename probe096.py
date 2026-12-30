@@ -10,8 +10,8 @@ from contextlib import closing
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self,*args):return None
 
-def probe(path,targets=('1658244','1659567','1656177')):
-    letters=notices(path/'latest.zip')
+def probe(path,targets=('1658244','1659567','1656177'),*,source=None):
+    letters=notices(source if source is not None else path/'latest.zip')
     result=[]
     for symbol,items in letters.items():
         for r in items:
