@@ -2,7 +2,7 @@ name: IranMarketLab 0.9.6 paired entry comparison research
 on:
   push:
     branches: ['research/v0.9.6']
-    paths-ignore: ['docs/**', 'examples/comparison-096-rc10.json']
+    paths-ignore: ['docs/**', 'examples/comparison-096-rc15.json','skills/iran-market-research/references/RC15-fa.md','skills/iran-market-research/SKILL.md']
 permissions:
   contents: read
   actions: read

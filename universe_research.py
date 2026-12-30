@@ -258,6 +258,11 @@ def entry_pause(overlay,nav,peak):
     return threshold is not None and nav<=peak*(1-threshold)
 
 
+def startup_scale(age,span,cut):
+    if age<0 or span<1 or not 0<=cut<1:raise ValueError('Invalid startup schedule')
+    return 1-cut*max(0.,1-age/span)
+
+
 class EntryRecovery:
     """Independent soft peak. Never change the emergency high-water mark."""
     def __init__(self,nav,enabled):
@@ -399,6 +404,9 @@ def simulate(z,rule,hold,start,end,cost=BASE_COST,strict=False,*,risk=True,
                         pos.stage+=1
         paused = risk and brake.blocked(overlay,i,nav,peak,circuit,not positions,policy['cooldown'])
         choices = plan(z,prior,rule,positions,nav,cash,risk,paused,policy,overlay)
+        if choices and getattr(overlay,'startup',None) is not None:
+            factor_at_start=startup_scale(i-int(ix[0]),*overlay.startup)
+            choices=trim_choices(choices,lambda day,j:factor_at_start,prior,z,policy)
         if lag:
             old, pending = pending, choices
             # Delayed requests expire if no longer in the prior close's plan.

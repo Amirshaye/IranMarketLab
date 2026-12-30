@@ -1,4 +1,4 @@
-"""RC14. Side-by-side controls with identical adjustments, dates, fees and order timing."""
+"""RC15. Side-by-side controls with identical adjustments, dates, fees and order timing."""
 from pathlib import Path
 from dataclasses import replace
 from collections import Counter
@@ -57,19 +57,23 @@ def variants(model,guard,alt,x):
     previous=continuity(limited,120,5,guard)
     _,g=setup((previous,Capacity(guard,0)),model,'2023',('recovery',0))
     result={'baseline':(model,guard),'rc9':(previous,g)}
-    # Retrospective sensitivity after RC13. Never label the top run as independent.
-    trims=controls(guard,x)
+    # Retrospective tests on startup concentration. No event or calendar overrides.
     for window,threshold in ((60,.05),(120,.10)):
         cost=gap_cost(model.factor,window,threshold,True)
         m=penalize(limited,guard,cost,5)
         prefix=f'w{window}_g{int(100*threshold)}'
         result[prefix]=(m,guard)
-        for label in ('overlap','volatility','stretched'):
-            for fraction in (.25,.50,.75):
-                scale=1-fraction*(1-trims[label])
-                lim=Capacity(guard,0)
-                lim.entry_trim=lambda i,j,a=scale:a[i,j]
-                result[prefix+'_'+label+str(int(100*fraction))]=(m,lim)
+        result[prefix+'_brake']=(m,g)
+        for span in (5,20):
+            for cut in (.05,.10,.20):
+                for use_pause in (False,True):
+                    lim=Capacity(guard,0)
+                    if use_pause:
+                        lim.entry_drawdown=CORE['circuit']*2/3
+                        lim.recover_flat=True
+                    lim.startup=(span,cut)
+                    key=f'{prefix}_days{span}_cut{int(100*cut)}_pause{int(use_pause)}'
+                    result[key]=(m,lim)
     if not all(m.order['renewal'] is model.order['renewal'] and m.factor is model.factor
                for m,_ in result.values()):raise ValueError('Exit or accounting change')
     return result
@@ -188,7 +192,7 @@ def run(folder,dest):
             details[name]['per_security']=rows
         summary[name]=data
         print('MODEL10 '+json.dumps([name,data,evidence[name]],allow_nan=False),flush=True)
-    report=dict(version='0.9.6-rc14',snapshot=snap,decision='ABSTAIN',promoted=False,
+    report=dict(version='0.9.6-rc15',snapshot=snap,decision='ABSTAIN',promoted=False,
         reference_version='0.9.2',original_actions=coverage,development_scores=scores,selected=selected,main=daily,criteria=checks,models=summary,alternative=evidence)
     dest.mkdir(exist_ok=True,parents=True)
     for name,obj in [('summary',report),('audit',dict(report,detail=details,development=development))]:

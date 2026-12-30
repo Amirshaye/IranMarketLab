@@ -63,3 +63,11 @@ class CompareTests(unittest.TestCase):
         self.assertTrue(r['stress_gain'] and r['holdout_risk'])
         for key in ('paired_positive','book_positive','independent_forward','original_action_complete'):
             self.assertFalse(r[key])
+
+    def test_startup_is_relative_to_each_replay(self):
+        from universe_research import startup_scale
+        self.assertAlmostEqual(startup_scale(0,20,.1),.9)
+        self.assertAlmostEqual(startup_scale(10,20,.1),.95)
+        self.assertEqual(startup_scale(20,20,.1),1.)
+        self.assertEqual(startup_scale(300,20,.1),1.)
+        with self.assertRaises(ValueError):startup_scale(-1,20,.1)
