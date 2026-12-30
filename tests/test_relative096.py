@@ -57,3 +57,15 @@ class RelativeSignals(unittest.TestCase):
     def test_selection_is_complete(self):
         with self.assertRaises(ValueError):select({})
         self.assertEqual(select({k:dict(score=i) for i,k in enumerate(ALTERNATIVES)}),ALTERNATIVES[-1])
+
+    def test_market_liquidity_switch(self):
+        from run096_liquidity import constrained
+        from dataclasses import replace
+        m=MockMarket(dict(industry=[np.arange(3)]*4,renewal=object()),object())
+        g=object()
+        reduced=replace(m,order=dict(m.order,industry=[np.arange(2)]*4))
+        pair,active=constrained((m,g),(reduced,g),[None,0,10**6,10**9])
+        validate((m,g),pair)
+        self.assertEqual(active,[False,True,True,False])
+        self.assertEqual(list(map(len,pair[0].order['industry'])),[3,2,2,3])
+        with self.assertRaises(ValueError):constrained((m,g),(reduced,g),[])
