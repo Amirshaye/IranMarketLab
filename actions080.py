@@ -36,8 +36,20 @@ def combine(raw,reference,records):
                 documents=[r['document_sha256'] for r in records])
 
 
-def audit_actions(z,zip_path,depth,directory=None):
+def audit_actions(z,zip_path,depth,directory=None,*,extra_notices=None):
     letters=notices(zip_path)
+    if extra_notices:
+        prior={str(d['tracing']):(symbol,d['kind'],d['url'],d['published'][:10])
+               for symbol,group in letters.items() for d in group}
+        for symbol,group in extra_notices.items():
+            for d in group:
+                key=str(d['tracing'])
+                value=(symbol,d['kind'],d['url'],d['published'][:10])
+                if key in prior:
+                    if prior[key]!=value:raise ValueError('Conflicting source records')
+                    continue
+                prior[key]=value
+                letters.setdefault(symbol,[]).append(d)
     facts=defaultdict(list)
     for item in load_terms(directory) if directory else ():
         facts[(str(item['ins_code']),item['effective'])].append(item)

@@ -1,10 +1,11 @@
-"""RC8 audit runner. Use --terms only for manually reviewed Codal HTML pairs."""
+"""RC9 audit runner. Use --terms only for manually reviewed Codal HTML pairs."""
 from run096_start import (Path,SimpleNamespace,replace,np,json,Counter,collect,choose,route,
     evaluate_all,screening,per_security,CORE,load_report,independent,view,metrics,LATE_REVISION,
     LATE_TIME,evaluate,scenarios,revise,continuity,Capacity,fixed_terminal,setup,mc100,scan,
     windows,aggregate)
 from reconciliation096 import reconcile,held_events
 import argparse
+from issuer096 import alternate_cases
 
 def replay(m,g,start,events):
     log=[]
@@ -74,10 +75,14 @@ def run(folder,dest,terms=None):
     print('SUPPORTED8 '+json.dumps(supported,ensure_ascii=False))
     modes={'rc7':z.matched,'rc8':z.matched|chain,'share_sensitivity':z.matched|chain|shares,'static_sensitivity':z.matched|chain|support,
            'all_reference_sensitivity':np.ones_like(z.matched,dtype=bool)}
-    print('COVERAGE8',stats,flush=True)
+    records=json.loads((Path(__file__).parent/'examples/capital-sources-096.json').read_text(encoding='utf-8'))
+    linked,alternate=alternate_cases(replace(rc4,matched=modes['rc8']),events,records)
+    modes.update({k:v[0] for k,v in alternate.items()})
+    print('COVERAGE9',stats,flush=True)
     audit={};cases={};summary={}
     for name,mask in modes.items():
-        p=(replace(rc4,matched=mask,factor=ratio if name=='static_sensitivity' else rc4.factor),pair[1])
+        factors=alternate[name][1] if name in alternate else ratio if name=='static_sensitivity' else rc4.factor
+        p=(replace(rc4,matched=mask,factor=factors),pair[1])
         cases[name]={};audit[name]={};summary[name]={}
         for start,k in [('2023','combined'),('2025','temporal_stress')]:
             m,g=setup(p,model,start,('brake',0))
@@ -89,6 +94,9 @@ def run(folder,dest,terms=None):
             summary[name][start]=[v['return'],v['drawdown'],case['events'],case['unmatched'],case['stress_mc']['loss_share']]
     m=replace(rc4,matched=modes['rc8'])
     p=m,pair[1]
+    saved8=json.loads((Path(__file__).parent/'examples/reconciliation-096.json').read_text(encoding='utf-8'))
+    for year in ('2023','2025'):
+        if cases['rc8'][year]['result']!=saved8['stress']['rc8'][year]['result']:raise ValueError('RC8 changed')
     isolated=sensitivity(p,model,audit['rc8']['2025'],events,cases['rc8']['2025']['result'])
     if len(isolated)!=cases['rc8']['2025']['unmatched']:raise ValueError('Incomplete sensitivity')
     print('SENSITIVITY8 '+json.dumps(isolated,ensure_ascii=False))
@@ -109,14 +117,15 @@ def run(folder,dest,terms=None):
     if len(set(r['ins_code'] for r in rows))!=799 or [r['ins_code'] for r in rows]!=[r['ins_code'] for r in old['per_security']]:
         raise ValueError('Universe changed')
     states=dict(Counter(r['core_isolated']['status'] for r in rows))
-    result=dict(static_sensitivity_events=supported,single_event_sensitivity=isolated,version='0.9.6-rc8',snapshot=snap,decision='ABSTAIN',promoted=False,
+    result=dict(retrospective=linked,static_sensitivity_events=supported,single_event_sensitivity=isolated,version='0.9.6-rc9',snapshot=snap,decision='ABSTAIN',promoted=False,
         events=stats,universe=states,stress=cases,normal=metrics(t),mc=mc,restarts=restarts)
     dest.mkdir(exist_ok=True,parents=True)
     for name,obj in [('summary',result),('audit',dict(result,events_detail=list(events.values()),per_security=rows,ledgers=audit))]:
         (dest/(name+'.json')).write_text(json.dumps(obj,ensure_ascii=False,allow_nan=False,indent=2),encoding='utf-8')
-    print('DETAIL8 '+json.dumps(result,ensure_ascii=False,allow_nan=False))
+    for label in ('issuer','press','combined'):
+        print('CASE9 '+json.dumps([label,cases[label]],ensure_ascii=False,allow_nan=False))
     print('RESULT098 '+json.dumps(dict(events=stats,cases=summary,universe=states,
-          examples=[x for x in events.values() if x['chain']][:4]),ensure_ascii=False))
+          alternate=linked),ensure_ascii=False))
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()

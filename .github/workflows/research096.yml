@@ -1,8 +1,8 @@
-name: IranMarketLab 0.9.6 corporate action reconciliation research
+name: IranMarketLab 0.9.6 issuer evidence research
 on:
   push:
     branches: ['research/v0.9.6']
-    paths-ignore: ['docs/**', 'examples/reconciliation-096.json']
+    paths-ignore: ['docs/**', 'examples/issuer-results-096.json']
 permissions:
   contents: read
   actions: read
@@ -33,9 +33,8 @@ jobs:
           curl -fL --retry 2 https://raw.githubusercontent.com/sepehr071/codal-mcp/ace3e81db645b3ca003cfa4aa7838d579e6ec065/tests/fixtures/decision_1612323.html -o inputs/statements/1612323/1612323.html
           curl -fL --retry 2 https://raw.githubusercontent.com/sepehr071/codal-mcp/ace3e81db645b3ca003cfa4aa7838d579e6ec065/tests/fixtures/decision_1612323_sheet0.html -o inputs/statements/1612323/1612323_sheet0.html
       - run: python run096_actions.py inputs results
-      - run: python probe096.py inputs --focused
       - uses: actions/upload-artifact@v4
         with:
-          name: reconciliation-096
+          name: issuer-096
           path: results/
           if-no-files-found: error

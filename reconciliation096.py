@@ -70,7 +70,8 @@ def chain(event,history):
 
 def reconcile(z,args,depth,folder=None):
     reviewed=validate_mappings(folder) if folder is not None else 0
-    mask,audit=audit_actions(z,args.latest,depth,folder)
+    from issuer096 import offline_notices
+    mask,audit=audit_actions(z,args.latest,depth,folder,extra_notices=offline_notices(folder))
     changes=defaultdict(list)
     with closing(archive.connect(args.sqlite)) as db:
         for code,dt,n,m in db.execute('SELECT ins_code,date,old_shares,new_shares FROM share_changes ORDER BY date'):
