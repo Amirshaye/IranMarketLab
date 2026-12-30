@@ -1,0 +1,1293 @@
+{
+  "static_sensitivity_events": [
+    {
+      "ins_code": "18401147983387689",
+      "on": "2026-10-20",
+      "previous": "2026-10-12",
+      "raw": 2014,
+      "reference": 1849,
+      "status": "notice_only",
+      "archive": false,
+      "terms": null,
+      "share_count_ratio": 1.0895223764863906,
+      "share_evidence": true,
+      "notices": [
+        "1611854"
+      ],
+      "symbol": "غپینو",
+      "same_window_shares": null,
+      "chain": null
+    },
+    {
+      "ins_code": "47333458678352378",
+      "on": "2026-10-26",
+      "previous": "2026-10-17",
+      "raw": 7990,
+      "reference": 4790,
+      "status": "notice_only",
+      "archive": false,
+      "terms": null,
+      "share_count_ratio": 1.6666666666666667,
+      "share_evidence": true,
+      "notices": [
+        "1614085"
+      ],
+      "symbol": "وخاور",
+      "same_window_shares": null,
+      "chain": null
+    },
+    {
+      "ins_code": "48241092863917835",
+      "on": "2026-10-27",
+      "previous": "2026-10-17",
+      "raw": 5050,
+      "reference": 4300,
+      "status": "notice_only",
+      "archive": false,
+      "terms": null,
+      "share_count_ratio": 1.175,
+      "share_evidence": true,
+      "notices": [
+        "1614089"
+      ],
+      "symbol": "ولپارس",
+      "same_window_shares": null,
+      "chain": null
+    },
+    {
+      "ins_code": "37842793167868642",
+      "on": "2026-11-03",
+      "previous": "2026-10-27",
+      "raw": 7160,
+      "reference": 3580,
+      "status": "notice_only",
+      "archive": false,
+      "terms": null,
+      "share_count_ratio": 2,
+      "share_evidence": true,
+      "notices": [
+        "1626003"
+      ],
+      "symbol": "غویتا",
+      "same_window_shares": null,
+      "chain": null
+    },
+    {
+      "ins_code": "18303237082155264",
+      "on": "2026-11-07",
+      "previous": "2026-10-28",
+      "raw": 58340,
+      "reference": 29170,
+      "status": "notice_only",
+      "archive": false,
+      "terms": null,
+      "share_count_ratio": 2,
+      "share_evidence": true,
+      "notices": [
+        "1627012"
+      ],
+      "symbol": "دفرا",
+      "same_window_shares": null,
+      "chain": null
+    },
+    {
+      "ins_code": "18320128145045368",
+      "on": "2026-11-07",
+      "previous": "2026-10-27",
+      "raw": 20410,
+      "reference": 11430,
+      "status": "notice_only",
+      "archive": false,
+      "terms": null,
+      "share_count_ratio": 1.7857142857142858,
+      "share_evidence": true,
+      "notices": [
+        "1625726"
+      ],
+      "symbol": "چاپ",
+      "same_window_shares": null,
+      "chain": null
+    },
+    {
+      "ins_code": "34673681828119297",
+      "on": "2026-11-07",
+      "previous": "2026-10-31",
+      "raw": 8390,
+      "reference": 6060,
+      "status": "notice_only",
+      "archive": false,
+      "terms": null,
+      "share_count_ratio": 1.384,
+      "share_evidence": true,
+      "notices": [
+        "1628548"
+      ],
+      "symbol": "فاما",
+      "same_window_shares": null,
+      "chain": null
+    },
+    {
+      "ins_code": "31791737198597563",
+      "on": "2026-11-10",
+      "previous": "2026-10-19",
+      "raw": 23270,
+      "reference": 6070,
+      "status": "notice_only",
+      "archive": false,
+      "terms": null,
+      "share_count_ratio": 3.833171775285654,
+      "share_evidence": true,
+      "notices": [
+        "1630193"
+      ],
+      "symbol": "غشان",
+      "same_window_shares": null,
+      "chain": null
+    },
+    {
+      "ins_code": "57086055330734195",
+      "on": "2026-11-21",
+      "previous": "2026-11-10",
+      "raw": 2698,
+      "reference": 2476,
+      "status": "notice_only",
+      "archive": false,
+      "terms": null,
+      "share_count_ratio": 1.089613034623218,
+      "share_evidence": true,
+      "notices": [
+        "1629059"
+      ],
+      "symbol": "کرازی",
+      "same_window_shares": null,
+      "chain": null
+    },
+    {
+      "ins_code": "45519261544951819",
+      "on": "2026-12-08",
+      "previous": "2026-11-24",
+      "raw": 57860,
+      "reference": 14470,
+      "status": "notice_only",
+      "archive": false,
+      "terms": null,
+      "share_count_ratio": 4,
+      "share_evidence": true,
+      "notices": [
+        "1646022"
+      ],
+      "symbol": "سپید",
+      "same_window_shares": null,
+      "chain": null
+    },
+    {
+      "ins_code": "50011948410571353",
+      "on": "2026-12-09",
+      "previous": "2026-12-01",
+      "raw": 3880,
+      "reference": 3290,
+      "status": "notice_only",
+      "archive": false,
+      "terms": null,
+      "share_count_ratio": 1.1795436303306268,
+      "share_evidence": true,
+      "notices": [
+        "1650950"
+      ],
+      "symbol": "ولتجار",
+      "same_window_shares": null,
+      "chain": null
+    },
+    {
+      "ins_code": "23353689102956991",
+      "on": "2026-12-15",
+      "previous": "2026-12-08",
+      "raw": 27770,
+      "reference": 9630,
+      "status": "notice_only",
+      "archive": false,
+      "terms": null,
+      "share_count_ratio": 2.8837767647058823,
+      "share_evidence": true,
+      "notices": [
+        "1654991"
+      ],
+      "symbol": "دکوثر",
+      "same_window_shares": null,
+      "chain": null
+    },
+    {
+      "ins_code": "49054891736433700",
+      "on": "2026-12-19",
+      "previous": "2026-12-08",
+      "raw": 25710,
+      "reference": 18000,
+      "status": "notice_only",
+      "archive": false,
+      "terms": null,
+      "share_count_ratio": 1.4285714285714286,
+      "share_evidence": true,
+      "notices": [
+        "1656177"
+      ],
+      "symbol": "دعبید",
+      "same_window_shares": null,
+      "chain": null
+    },
+    {
+      "ins_code": "66315581735594751",
+      "on": "2026-12-29",
+      "previous": "2026-12-15",
+      "raw": 34960,
+      "reference": 23840,
+      "status": "notice_only",
+      "archive": false,
+      "terms": null,
+      "share_count_ratio": 1.4666666666666666,
+      "share_evidence": true,
+      "notices": [
+        "1658400"
+      ],
+      "symbol": "توسن",
+      "same_window_shares": null,
+      "chain": null
+    }
+  ],
+  "single_event_sensitivity": [
+    {
+      "symbol": "ونیکی",
+      "day": "2025-01-20",
+      "code": "25336820825905643",
+      "raw": 11000,
+      "reference": 5920,
+      "static_share_ratio": null,
+      "notices": [],
+      "return_delta": -0.21329957398889443,
+      "drawdown_delta": 0.07271103902332832,
+      "circuits": 0
+    },
+    {
+      "symbol": "شنفت",
+      "day": "2025-03-26",
+      "code": "14073782708315535",
+      "raw": 9940,
+      "reference": 8790,
+      "static_share_ratio": null,
+      "notices": [],
+      "return_delta": -0.20028037008287158,
+      "drawdown_delta": 0.08567533765104329,
+      "circuits": 0
+    },
+    {
+      "symbol": "سپید",
+      "day": "2026-12-08",
+      "code": "45519261544951819",
+      "raw": 57860,
+      "reference": 14470,
+      "static_share_ratio": 4,
+      "notices": [
+        "1646022"
+      ],
+      "return_delta": 0.09762276875479925,
+      "drawdown_delta": 0,
+      "circuits": 1
+    },
+    {
+      "symbol": "خراسان",
+      "day": "2026-02-23",
+      "code": "43552974795606067",
+      "raw": 262530,
+      "reference": 39160,
+      "static_share_ratio": null,
+      "notices": [],
+      "return_delta": 0.033598794834649226,
+      "drawdown_delta": 0.019144771192669108,
+      "circuits": 1
+    },
+    {
+      "symbol": "فگستر",
+      "day": "2026-12-02",
+      "code": "8725363201030474",
+      "raw": 16870,
+      "reference": 9070,
+      "static_share_ratio": null,
+      "notices": [
+        "1648566",
+        "1648473"
+      ],
+      "return_delta": 0.024478205584117285,
+      "drawdown_delta": 0,
+      "circuits": 1
+    },
+    {
+      "symbol": "فزرین",
+      "day": "2026-12-05",
+      "code": "43716452378323683",
+      "raw": 13010,
+      "reference": 7990,
+      "static_share_ratio": 1.627906976744186,
+      "notices": [
+        "1648560",
+        "1648573",
+        "1650534"
+      ],
+      "return_delta": 0.01915610674482382,
+      "drawdown_delta": 0,
+      "circuits": 1
+    },
+    {
+      "symbol": "فخاس",
+      "day": "2025-03-16",
+      "code": "4733285133017464",
+      "raw": 4689,
+      "reference": 3189,
+      "static_share_ratio": null,
+      "notices": [],
+      "return_delta": 0.019017784410420013,
+      "drawdown_delta": 0.018640188479505992,
+      "circuits": 1
+    },
+    {
+      "symbol": "تاپکیش",
+      "day": "2026-08-24",
+      "code": "50002340308486819",
+      "raw": 4430,
+      "reference": 2770,
+      "static_share_ratio": null,
+      "notices": [],
+      "return_delta": 0.00887135044318521,
+      "drawdown_delta": 0,
+      "circuits": 1
+    },
+    {
+      "symbol": "کمرجان",
+      "day": "2026-07-18",
+      "code": "50633804639547462",
+      "raw": 5920,
+      "reference": 3850,
+      "static_share_ratio": null,
+      "notices": [],
+      "return_delta": 0.003383394372380666,
+      "drawdown_delta": 0,
+      "circuits": 1
+    },
+    {
+      "symbol": "شبندر",
+      "day": "2025-08-03",
+      "code": "35366681030756042",
+      "raw": 10790,
+      "reference": 9850,
+      "static_share_ratio": null,
+      "notices": [],
+      "return_delta": -0.002690905064856919,
+      "drawdown_delta": -0.0022400751146466336,
+      "circuits": 1
+    },
+    {
+      "symbol": "سامان",
+      "day": "2026-07-13",
+      "code": "22312990497291517",
+      "raw": 6260,
+      "reference": 6100,
+      "static_share_ratio": null,
+      "notices": [],
+      "return_delta": 0.0020036170360107075,
+      "drawdown_delta": 0,
+      "circuits": 1
+    },
+    {
+      "symbol": "حپارسا",
+      "day": "2026-12-19",
+      "code": "917857106093847",
+      "raw": 36590,
+      "reference": 35590,
+      "static_share_ratio": 1,
+      "notices": [],
+      "return_delta": 0.0012740981933119233,
+      "drawdown_delta": 0,
+      "circuits": 1
+    },
+    {
+      "symbol": "کهمدا",
+      "day": "2026-10-24",
+      "code": "67206358287598044",
+      "raw": 6910,
+      "reference": 6670,
+      "static_share_ratio": 1,
+      "notices": [
+        "1612201",
+        "1612050"
+      ],
+      "return_delta": 0.0012649362827281685,
+      "drawdown_delta": 0,
+      "circuits": 1
+    },
+    {
+      "symbol": "سفارس",
+      "day": "2025-04-09",
+      "code": "15521712617204216",
+      "raw": 55210,
+      "reference": 15530,
+      "static_share_ratio": null,
+      "notices": [],
+      "return_delta": 0.0010927491019074864,
+      "drawdown_delta": 0.0008597952004743004,
+      "circuits": 1
+    },
+    {
+      "symbol": "فن افزار",
+      "day": "2026-10-20",
+      "code": "69171897374421261",
+      "raw": 10320,
+      "reference": 10410,
+      "static_share_ratio": 1,
+      "notices": [],
+      "return_delta": -0.0008916886191216999,
+      "drawdown_delta": 0,
+      "circuits": 1
+    },
+    {
+      "symbol": "سامان",
+      "day": "2026-10-24",
+      "code": "22312990497291517",
+      "raw": 9090,
+      "reference": 9030,
+      "static_share_ratio": 1,
+      "notices": [],
+      "return_delta": 0.0004459190266443702,
+      "drawdown_delta": 0,
+      "circuits": 1
+    },
+    {
+      "symbol": "دکپسول",
+      "day": "2026-06-30",
+      "code": "52382684379473036",
+      "raw": 173050,
+      "reference": 156500,
+      "static_share_ratio": null,
+      "notices": [],
+      "return_delta": 0.0003742869227336687,
+      "drawdown_delta": 0,
+      "circuits": 1
+    },
+    {
+      "symbol": "کخاک",
+      "day": "2026-10-24",
+      "code": "16405556680571453",
+      "raw": 98830,
+      "reference": 101790,
+      "static_share_ratio": 1,
+      "notices": [],
+      "return_delta": -0.00015377495206325698,
+      "drawdown_delta": 0,
+      "circuits": 1
+    },
+    {
+      "symbol": "وپخش",
+      "day": "2025-02-24",
+      "code": "7183333492448248",
+      "raw": 14440,
+      "reference": 14300,
+      "static_share_ratio": null,
+      "notices": [],
+      "return_delta": 0.00003868040721588528,
+      "drawdown_delta": 0.000029490294689904495,
+      "circuits": 1
+    },
+    {
+      "symbol": "غکورش",
+      "day": "2026-12-20",
+      "code": "62404730109947970",
+      "raw": 37950,
+      "reference": 37930,
+      "static_share_ratio": 1,
+      "notices": [],
+      "return_delta": 0.00003700255397887098,
+      "drawdown_delta": 0,
+      "circuits": 1
+    }
+  ],
+  "version": "0.9.6-rc8",
+  "snapshot": {
+    "as_of": "2026-12-29T23:55:47+03:30",
+    "revision": "028fa87ace356fac40459f3f4565223845955e82",
+    "sha256_csv": "18fbe12c866b6b277119716b078dee621c1ac20cfb30b80d5fd67e5769a074f3",
+    "counts": {
+      "priced": 731,
+      "older_day": 68
+    },
+    "ids": 799,
+    "retail_rows": 731
+  },
+  "decision": "ABSTAIN",
+  "promoted": false,
+  "events": {
+    "events": 4617,
+    "documented": 0,
+    "archive_exact": 1866,
+    "notices": 71,
+    "contemporaneous_shares": 0,
+    "share_records": 0,
+    "chain_links": 3,
+    "additional_shares": 0,
+    "reviewed": 0
+  },
+  "universe": {
+    "filled_proxy": 709,
+    "no_entry": 72,
+    "never_eligible": 12,
+    "blocked_or_small": 6
+  },
+  "stress": {
+    "rc7": {
+      "2023": {
+        "result": {
+          "return": 0.5427118715052761,
+          "drawdown": -0.1495570267862324,
+          "completed": 171,
+          "open_positions": 20,
+          "win_rate": 0.38596491228070173,
+          "realized_including_partial_irr": 1241632689.9,
+          "unrealized_irr": 1471926667.63
+        },
+        "events": 89,
+        "unmatched": 52,
+        "circuits": 1,
+        "largest_unmatched": [
+          {
+            "symbol": "فگستر",
+            "code": "8725363201030474",
+            "day": "2026-12-02",
+            "old_qty": 16381,
+            "archive": false,
+            "chain": false,
+            "synthetic_reinvestment": false,
+            "price_gap_irr": 127771800
+          },
+          {
+            "symbol": "غناب",
+            "code": "42470251469508137",
+            "day": "2024-01-06",
+            "old_qty": 79,
+            "archive": false,
+            "chain": false,
+            "synthetic_reinvestment": false,
+            "price_gap_irr": 78000650
+          },
+          {
+            "symbol": "نیان",
+            "code": "20652241232631918",
+            "day": "2024-03-24",
+            "old_qty": 426,
+            "archive": false,
+            "chain": false,
+            "synthetic_reinvestment": false,
+            "price_gap_irr": 62430300
+          },
+          {
+            "symbol": "شبندر",
+            "code": "35366681030756042",
+            "day": "2025-11-22",
+            "old_qty": 6709,
+            "archive": false,
+            "chain": false,
+            "synthetic_reinvestment": false,
+            "price_gap_irr": 56999664
+          }
+        ],
+        "claims": 0,
+        "stress_mc": {
+          "paths": 100000,
+          "loss_share": 0.39725,
+          "dd_beyond_10_share": 1,
+          "terminal_return": -0.10446557857549676
+        }
+      },
+      "2025": {
+        "result": {
+          "return": 0.10479801302377001,
+          "drawdown": -0.18602470588302034,
+          "completed": 79,
+          "open_positions": 17,
+          "win_rate": 0.16455696202531644,
+          "realized_including_partial_irr": -606494965.82,
+          "unrealized_irr": 1130485030.94
+        },
+        "events": 40,
+        "unmatched": 20,
+        "circuits": 1,
+        "largest_unmatched": [
+          {
+            "symbol": "سپید",
+            "code": "45519261544951819",
+            "day": "2026-12-08",
+            "old_qty": 8629.192934782608,
+            "archive": false,
+            "chain": false,
+            "synthetic_reinvestment": false,
+            "price_gap_irr": 374420681.44
+          },
+          {
+            "symbol": "خراسان",
+            "code": "43552974795606067",
+            "day": "2026-02-23",
+            "old_qty": 463,
+            "archive": false,
+            "chain": false,
+            "synthetic_reinvestment": false,
+            "price_gap_irr": 103420310
+          },
+          {
+            "symbol": "فگستر",
+            "code": "8725363201030474",
+            "day": "2026-12-02",
+            "old_qty": 12903,
+            "archive": false,
+            "chain": false,
+            "synthetic_reinvestment": false,
+            "price_gap_irr": 100643400
+          },
+          {
+            "symbol": "فزرین",
+            "code": "43716452378323683",
+            "day": "2026-12-05",
+            "old_qty": 17030,
+            "archive": false,
+            "chain": false,
+            "synthetic_reinvestment": false,
+            "price_gap_irr": 85490600
+          }
+        ],
+        "claims": 0,
+        "stress_mc": {
+          "paths": 100000,
+          "loss_share": 0.4771,
+          "dd_beyond_10_share": 1,
+          "terminal_return": -0.10230221868456213
+        }
+      }
+    },
+    "rc8": {
+      "2023": {
+        "result": {
+          "return": 0.5427118715052761,
+          "drawdown": -0.1495570267862324,
+          "completed": 171,
+          "open_positions": 20,
+          "win_rate": 0.38596491228070173,
+          "realized_including_partial_irr": 1241632689.9,
+          "unrealized_irr": 1471926667.63
+        },
+        "events": 89,
+        "unmatched": 52,
+        "circuits": 1,
+        "largest_unmatched": [
+          {
+            "symbol": "فگستر",
+            "code": "8725363201030474",
+            "day": "2026-12-02",
+            "old_qty": 16381,
+            "archive": false,
+            "chain": false,
+            "synthetic_reinvestment": false,
+            "price_gap_irr": 127771800
+          },
+          {
+            "symbol": "غناب",
+            "code": "42470251469508137",
+            "day": "2024-01-06",
+            "old_qty": 79,
+            "archive": false,
+            "chain": false,
+            "synthetic_reinvestment": false,
+            "price_gap_irr": 78000650
+          },
+          {
+            "symbol": "نیان",
+            "code": "20652241232631918",
+            "day": "2024-03-24",
+            "old_qty": 426,
+            "archive": false,
+            "chain": false,
+            "synthetic_reinvestment": false,
+            "price_gap_irr": 62430300
+          },
+          {
+            "symbol": "شبندر",
+            "code": "35366681030756042",
+            "day": "2025-11-22",
+            "old_qty": 6709,
+            "archive": false,
+            "chain": false,
+            "synthetic_reinvestment": false,
+            "price_gap_irr": 56999664
+          }
+        ],
+        "claims": 0,
+        "stress_mc": {
+          "paths": 100000,
+          "loss_share": 0.39725,
+          "dd_beyond_10_share": 1,
+          "terminal_return": -0.10446557857549676
+        }
+      },
+      "2025": {
+        "result": {
+          "return": 0.10479801302377001,
+          "drawdown": -0.18602470588302034,
+          "completed": 79,
+          "open_positions": 17,
+          "win_rate": 0.16455696202531644,
+          "realized_including_partial_irr": -606494965.82,
+          "unrealized_irr": 1130485030.94
+        },
+        "events": 40,
+        "unmatched": 20,
+        "circuits": 1,
+        "largest_unmatched": [
+          {
+            "symbol": "سپید",
+            "code": "45519261544951819",
+            "day": "2026-12-08",
+            "old_qty": 8629.192934782608,
+            "archive": false,
+            "chain": false,
+            "synthetic_reinvestment": false,
+            "price_gap_irr": 374420681.44
+          },
+          {
+            "symbol": "خراسان",
+            "code": "43552974795606067",
+            "day": "2026-02-23",
+            "old_qty": 463,
+            "archive": false,
+            "chain": false,
+            "synthetic_reinvestment": false,
+            "price_gap_irr": 103420310
+          },
+          {
+            "symbol": "فگستر",
+            "code": "8725363201030474",
+            "day": "2026-12-02",
+            "old_qty": 12903,
+            "archive": false,
+            "chain": false,
+            "synthetic_reinvestment": false,
+            "price_gap_irr": 100643400
+          },
+          {
+            "symbol": "فزرین",
+            "code": "43716452378323683",
+            "day": "2026-12-05",
+            "old_qty": 17030,
+            "archive": false,
+            "chain": false,
+            "synthetic_reinvestment": false,
+            "price_gap_irr": 85490600
+          }
+        ],
+        "claims": 0,
+        "stress_mc": {
+          "paths": 100000,
+          "loss_share": 0.4771,
+          "dd_beyond_10_share": 1,
+          "terminal_return": -0.10230221868456213
+        }
+      }
+    },
+    "share_sensitivity": {
+      "2023": {
+        "result": {
+          "return": 0.5427118715052761,
+          "drawdown": -0.1495570267862324,
+          "completed": 171,
+          "open_positions": 20,
+          "win_rate": 0.38596491228070173,
+          "realized_including_partial_irr": 1241632689.9,
+          "unrealized_irr": 1471926667.63
+        },
+        "events": 89,
+        "unmatched": 52,
+        "circuits": 1,
+        "largest_unmatched": [
+          {
+            "symbol": "فگستر",
+            "code": "8725363201030474",
+            "day": "2026-12-02",
+            "old_qty": 16381,
+            "archive": false,
+            "chain": false,
+            "synthetic_reinvestment": false,
+            "price_gap_irr": 127771800
+          },
+          {
+            "symbol": "غناب",
+            "code": "42470251469508137",
+            "day": "2024-01-06",
+            "old_qty": 79,
+            "archive": false,
+            "chain": false,
+            "synthetic_reinvestment": false,
+            "price_gap_irr": 78000650
+          },
+          {
+            "symbol": "نیان",
+            "code": "20652241232631918",
+            "day": "2024-03-24",
+            "old_qty": 426,
+            "archive": false,
+            "chain": false,
+            "synthetic_reinvestment": false,
+            "price_gap_irr": 62430300
+          },
+          {
+            "symbol": "شبندر",
+            "code": "35366681030756042",
+            "day": "2025-11-22",
+            "old_qty": 6709,
+            "archive": false,
+            "chain": false,
+            "synthetic_reinvestment": false,
+            "price_gap_irr": 56999664
+          }
+        ],
+        "claims": 0,
+        "stress_mc": {
+          "paths": 100000,
+          "loss_share": 0.39725,
+          "dd_beyond_10_share": 1,
+          "terminal_return": -0.10446557857549676
+        }
+      },
+      "2025": {
+        "result": {
+          "return": 0.10479801302377001,
+          "drawdown": -0.18602470588302034,
+          "completed": 79,
+          "open_positions": 17,
+          "win_rate": 0.16455696202531644,
+          "realized_including_partial_irr": -606494965.82,
+          "unrealized_irr": 1130485030.94
+        },
+        "events": 40,
+        "unmatched": 20,
+        "circuits": 1,
+        "largest_unmatched": [
+          {
+            "symbol": "سپید",
+            "code": "45519261544951819",
+            "day": "2026-12-08",
+            "old_qty": 8629.192934782608,
+            "archive": false,
+            "chain": false,
+            "synthetic_reinvestment": false,
+            "price_gap_irr": 374420681.44
+          },
+          {
+            "symbol": "خراسان",
+            "code": "43552974795606067",
+            "day": "2026-02-23",
+            "old_qty": 463,
+            "archive": false,
+            "chain": false,
+            "synthetic_reinvestment": false,
+            "price_gap_irr": 103420310
+          },
+          {
+            "symbol": "فگستر",
+            "code": "8725363201030474",
+            "day": "2026-12-02",
+            "old_qty": 12903,
+            "archive": false,
+            "chain": false,
+            "synthetic_reinvestment": false,
+            "price_gap_irr": 100643400
+          },
+          {
+            "symbol": "فزرین",
+            "code": "43716452378323683",
+            "day": "2026-12-05",
+            "old_qty": 17030,
+            "archive": false,
+            "chain": false,
+            "synthetic_reinvestment": false,
+            "price_gap_irr": 85490600
+          }
+        ],
+        "claims": 0,
+        "stress_mc": {
+          "paths": 100000,
+          "loss_share": 0.4771,
+          "dd_beyond_10_share": 1,
+          "terminal_return": -0.10230221868456213
+        }
+      }
+    },
+    "static_sensitivity": {
+      "2023": {
+        "result": {
+          "return": 0.5427118715052761,
+          "drawdown": -0.1495570267862324,
+          "completed": 171,
+          "open_positions": 20,
+          "win_rate": 0.38596491228070173,
+          "realized_including_partial_irr": 1241632689.9,
+          "unrealized_irr": 1471926667.63
+        },
+        "events": 89,
+        "unmatched": 52,
+        "circuits": 1,
+        "largest_unmatched": [
+          {
+            "symbol": "فگستر",
+            "code": "8725363201030474",
+            "day": "2026-12-02",
+            "old_qty": 16381,
+            "archive": false,
+            "chain": false,
+            "synthetic_reinvestment": false,
+            "price_gap_irr": 127771800
+          },
+          {
+            "symbol": "غناب",
+            "code": "42470251469508137",
+            "day": "2024-01-06",
+            "old_qty": 79,
+            "archive": false,
+            "chain": false,
+            "synthetic_reinvestment": false,
+            "price_gap_irr": 78000650
+          },
+          {
+            "symbol": "نیان",
+            "code": "20652241232631918",
+            "day": "2024-03-24",
+            "old_qty": 426,
+            "archive": false,
+            "chain": false,
+            "synthetic_reinvestment": false,
+            "price_gap_irr": 62430300
+          },
+          {
+            "symbol": "شبندر",
+            "code": "35366681030756042",
+            "day": "2025-11-22",
+            "old_qty": 6709,
+            "archive": false,
+            "chain": false,
+            "synthetic_reinvestment": false,
+            "price_gap_irr": 56999664
+          }
+        ],
+        "claims": 0,
+        "stress_mc": {
+          "paths": 100000,
+          "loss_share": 0.39725,
+          "dd_beyond_10_share": 1,
+          "terminal_return": -0.10446557857549676
+        }
+      },
+      "2025": {
+        "result": {
+          "return": 0.20246728781319945,
+          "drawdown": -0.18602470588302034,
+          "completed": 78,
+          "open_positions": 15,
+          "win_rate": 0.15384615384615385,
+          "realized_including_partial_irr": -659829388.95,
+          "unrealized_irr": 1672165828.02
+        },
+        "events": 40,
+        "unmatched": 19,
+        "circuits": 1,
+        "largest_unmatched": [
+          {
+            "symbol": "خراسان",
+            "code": "43552974795606067",
+            "day": "2026-02-23",
+            "old_qty": 463,
+            "archive": false,
+            "chain": false,
+            "synthetic_reinvestment": false,
+            "price_gap_irr": 103420310
+          },
+          {
+            "symbol": "فگستر",
+            "code": "8725363201030474",
+            "day": "2026-12-02",
+            "old_qty": 12903,
+            "archive": false,
+            "chain": false,
+            "synthetic_reinvestment": false,
+            "price_gap_irr": 100643400
+          },
+          {
+            "symbol": "فزرین",
+            "code": "43716452378323683",
+            "day": "2026-12-05",
+            "old_qty": 17030,
+            "archive": false,
+            "chain": false,
+            "synthetic_reinvestment": false,
+            "price_gap_irr": 85490600
+          },
+          {
+            "symbol": "ونیکی",
+            "code": "25336820825905643",
+            "day": "2025-01-20",
+            "old_qty": 11428,
+            "archive": false,
+            "chain": false,
+            "synthetic_reinvestment": false,
+            "price_gap_irr": 58054240
+          }
+        ],
+        "claims": 0,
+        "stress_mc": {
+          "paths": 100000,
+          "loss_share": 0.35324,
+          "dd_beyond_10_share": 1,
+          "terminal_return": -0.10291620277380942
+        }
+      }
+    },
+    "all_reference_sensitivity": {
+      "2023": {
+        "result": {
+          "return": 0.8524416406411135,
+          "drawdown": -0.09119281847226213,
+          "completed": 161,
+          "open_positions": 20,
+          "win_rate": 0.453416149068323,
+          "realized_including_partial_irr": 2246558259.07,
+          "unrealized_irr": 2015649944.14
+        },
+        "events": 106,
+        "unmatched": 0,
+        "circuits": 0,
+        "largest_unmatched": [],
+        "claims": 0,
+        "stress_mc": {
+          "paths": 100000,
+          "loss_share": 0.21612,
+          "dd_beyond_10_share": 1,
+          "terminal_return": -0.10048395518635056
+        }
+      },
+      "2025": {
+        "result": {
+          "return": 0.4367528185530454,
+          "drawdown": -0.09299293019185562,
+          "completed": 82,
+          "open_positions": 20,
+          "win_rate": 0.35365853658536583,
+          "realized_including_partial_irr": 839660798.46,
+          "unrealized_irr": 1344103294.31
+        },
+        "events": 42,
+        "unmatched": 0,
+        "circuits": 0,
+        "largest_unmatched": [],
+        "claims": 0,
+        "stress_mc": {
+          "paths": 100000,
+          "loss_share": 0.09813,
+          "dd_beyond_10_share": 1,
+          "terminal_return": -0.10190297448833974
+        }
+      }
+    }
+  },
+  "normal": {
+    "return": 1.314546037530504,
+    "drawdown": -0.05872816897453126,
+    "completed": 172,
+    "open_positions": 19,
+    "win_rate": 0.4941860465116279,
+    "realized_including_partial_irr": 2601209747.24,
+    "unrealized_irr": 3971520440.42
+  },
+  "mc": {
+    "paths": 100000,
+    "horizon": 240,
+    "block": 20,
+    "seed": 909,
+    "return_p05_p50_p95": [
+      0.05336984434566204,
+      0.2405792080049931,
+      0.5305934500547194
+    ],
+    "drawdown_p05_p50_p95": [
+      -0.06183660139967376,
+      -0.0334047904419042,
+      -0.016314355296877858
+    ],
+    "loss_share": 0.01093,
+    "dd_beyond_10_share": 0.00139
+  },
+  "restarts": {
+    "120": {
+      "normal": {
+        "count": 15,
+        "median": 0.09869834064395078,
+        "p10": -0.03282770440411844,
+        "worst": -0.08498405156961886,
+        "worst_dd": -0.08543029301754645,
+        "median_dd": -0.04124678669804771,
+        "losses": 4,
+        "circuits": 0
+      },
+      "stress": {
+        "count": 15,
+        "median": 0.007503485632763152,
+        "p10": -0.10816180846068106,
+        "worst": -0.11817592476274308,
+        "worst_dd": -0.12189480009635745,
+        "median_dd": -0.07136647870476032,
+        "losses": 6,
+        "circuits": 0
+      }
+    },
+    "240": {
+      "normal": {
+        "count": 9,
+        "median": 0.10609376854742725,
+        "p10": 0.03686551986426599,
+        "worst": -0.08618917695479944,
+        "worst_dd": -0.08618917695479944,
+        "median_dd": -0.04220666277877816,
+        "losses": 1,
+        "circuits": 0
+      },
+      "stress": {
+        "count": 9,
+        "median": 0.0003268684833268587,
+        "p10": -0.11328199414528622,
+        "worst": -0.1769579283678986,
+        "worst_dd": -0.18042890511334075,
+        "median_dd": -0.0863188647294717,
+        "losses": 4,
+        "circuits": 1
+      }
+    }
+  },
+  "chain_examples": [
+    {
+      "ins_code": "47377315952751604",
+      "on": "2023-08-21",
+      "previous": "2023-08-14",
+      "raw": 4644,
+      "reference": 4493,
+      "status": "archive_chain",
+      "archive": false,
+      "terms": null,
+      "share_count_ratio": null,
+      "share_evidence": false,
+      "notices": [],
+      "symbol": "بسویچ",
+      "same_window_shares": null,
+      "chain": [
+        [
+          "2023-08-16",
+          4644,
+          4494
+        ],
+        [
+          "2023-08-19",
+          4494,
+          4493
+        ]
+      ]
+    },
+    {
+      "ins_code": "45050389997905274",
+      "on": "2024-07-06",
+      "previous": "2024-06-26",
+      "raw": 1938,
+      "reference": 1890,
+      "status": "archive_chain",
+      "archive": false,
+      "terms": null,
+      "share_count_ratio": null,
+      "share_evidence": false,
+      "notices": [],
+      "symbol": "وسینا",
+      "same_window_shares": null,
+      "chain": [
+        [
+          "2024-06-30",
+          1938,
+          1891
+        ],
+        [
+          "2024-07-02",
+          1891,
+          1890
+        ]
+      ]
+    },
+    {
+      "ins_code": "24303422207378456",
+      "on": "2024-07-24",
+      "previous": "2024-07-17",
+      "raw": 62400,
+      "reference": 62000,
+      "status": "archive_chain",
+      "archive": false,
+      "terms": null,
+      "share_count_ratio": null,
+      "share_evidence": false,
+      "notices": [],
+      "symbol": "غالبر",
+      "same_window_shares": null,
+      "chain": [
+        [
+          "2024-07-21",
+          62400,
+          62260
+        ],
+        [
+          "2024-07-22",
+          62260,
+          62000
+        ]
+      ]
+    }
+  ],
+  "probes": {
+    "codal": [
+      {
+        "symbol": "دعبید",
+        "tracing": "1656177",
+        "status": "<urlopen error timed out>"
+      },
+      {
+        "symbol": "بگیلان",
+        "tracing": "1658244",
+        "status": "<urlopen error timed out>"
+      },
+      {
+        "symbol": "شلیا",
+        "tracing": "1659567",
+        "status": "<urlopen error timed out>"
+      },
+      {
+        "symbol": "سپید",
+        "tracing": "1646022",
+        "status": "<urlopen error timed out>"
+      },
+      {
+        "symbol": "فگستر",
+        "tracing": "1648566",
+        "status": "<urlopen error timed out>"
+      },
+      {
+        "symbol": "فگستر",
+        "tracing": "1648473",
+        "status": "<urlopen error timed out>"
+      }
+    ],
+    "tsetmc": "URLError"
+  },
+  "run": 52712722973
+}
