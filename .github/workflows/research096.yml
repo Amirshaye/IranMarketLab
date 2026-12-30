@@ -1,8 +1,8 @@
-name: IranMarketLab 0.9.6 issuer evidence research
+name: IranMarketLab 0.9.6 paired entry comparison research
 on:
   push:
     branches: ['research/v0.9.6']
-    paths-ignore: ['docs/**', 'examples/issuer-results-096.json']
+    paths-ignore: ['docs/**', 'examples/comparison-096-rc10.json']
 permissions:
   contents: read
   actions: read
@@ -32,9 +32,9 @@ jobs:
           curl -fL --retry 2 https://raw.githubusercontent.com/naser0931/codal-dashboard/763c14f74dfb26d6b420a9d20788adb76c1ae37e/database/codal_core_v2.db -o inputs/core.db
           curl -fL --retry 2 https://raw.githubusercontent.com/sepehr071/codal-mcp/ace3e81db645b3ca003cfa4aa7838d579e6ec065/tests/fixtures/decision_1612323.html -o inputs/statements/1612323/1612323.html
           curl -fL --retry 2 https://raw.githubusercontent.com/sepehr071/codal-mcp/ace3e81db645b3ca003cfa4aa7838d579e6ec065/tests/fixtures/decision_1612323_sheet0.html -o inputs/statements/1612323/1612323_sheet0.html
-      - run: python run096_actions.py inputs results
+      - run: python run096_compare.py inputs results
       - uses: actions/upload-artifact@v4
         with:
-          name: issuer-096
+          name: compare-096
           path: results/
           if-no-files-found: error

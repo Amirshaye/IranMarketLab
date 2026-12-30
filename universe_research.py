@@ -234,7 +234,22 @@ def plan(z,i,rule,positions,nav,cash,risk,paused,policy=None,overlay=None):
         sectors[sector] += 1
         names.add(z.p.names[j])
         free -= 1
+    # Haircuts run after selection and capacity checks. Never recycle the withheld cash today.
+    trim=getattr(overlay,'entry_trim',None)
+    if trim is not None:
+        choices=trim_choices(choices,trim,i,z,policy)
     return choices
+
+
+def trim_choices(choices,trim,i,z,policy):
+    result=[]
+    for j,amount,cap in choices:
+        scale=float(trim(i,j))
+        if not math.isfinite(scale) or not 0<=scale<=1:
+            raise ValueError('Entry adjustment cannot lever or create a short position')
+        if amount*scale>=minimum(z,j,policy):
+            result.append((j,amount*scale,cap))
+    return result
 
 
 def entry_pause(overlay,nav,peak):
