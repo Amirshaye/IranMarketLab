@@ -10,12 +10,12 @@ from contextlib import closing
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self,*args):return None
 
-def probe(path):
+def probe(path,targets=('1658244','1659567','1656177')):
     letters=notices(path/'latest.zip')
     result=[]
     for symbol,items in letters.items():
         for r in items:
-            if str(r['tracing']) not in ('1658244','1659567','1656177'):continue
+            if str(r['tracing']) not in targets:continue
             u=urlsplit(r['url'])
             if u.scheme!='https' or u.netloc not in ('codal.ir','www.codal.ir') or not u.path.startswith('/Reports/'):continue
             item=dict(symbol=symbol,tracing=r['tracing'],status='unavailable')
@@ -69,4 +69,6 @@ def inspect(folder):
     print('RESULT098 '+json.dumps(dict(data=data,tables=tables,probe=probe(folder)),ensure_ascii=False))
 if __name__=='__main__':
     if '--shares' in sys.argv:public_shares(Path(sys.argv[1]))
+    elif '--focused' in sys.argv:
+        print('FOCUS8 '+json.dumps(probe(Path(sys.argv[1]),('1646022','1648566','1648473')),ensure_ascii=False))
     else:inspect(Path(sys.argv[1]))

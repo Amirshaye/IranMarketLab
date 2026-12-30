@@ -90,6 +90,7 @@ def reconcile(z,args,depth,folder=None):
         extra[i,j]=bool(pair and not z.matched[i,j] and not mask[i,j])
         event['chain']=chain(event,z.p.events.get(code,())) if not z.matched[i,j] else None
         chained[i,j]=bool(event['chain'])
+        if chained[i,j] and not mask[i,j]:event['status']='archive_chain'
         if event['terms']:total+=len(event['terms']['documents'])
         evidence[i,j]=event
     if total!=reviewed:raise ValueError('Unlinked, late or conflicting reviewed terms')

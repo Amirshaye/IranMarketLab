@@ -63,12 +63,21 @@ def run(folder,dest,terms=None):
     saved=json.loads((Path(__file__).parent/'examples/cold-start-096.json').read_text(encoding='utf-8'))
     if saved['snapshot']!=snap:raise ValueError('Must use RC7 snapshot')
     events,chain,shares,stats=reconcile(z,args,depth,terms)
-    modes={'rc7':z.matched,'rc8':z.matched|chain,'share_sensitivity':z.matched|chain|shares,
+    support=np.zeros_like(z.matched)
+    ratio=rc4.factor.copy()
+    supported=[]
+    for (i,j),e in events.items():
+        if e['share_evidence'] and not (z.matched[i,j] or chain[i,j]):
+            support[i,j]=True
+            ratio[i,j]=e['share_count_ratio']
+            supported.append(e)
+    print('SUPPORTED8 '+json.dumps(supported,ensure_ascii=False))
+    modes={'rc7':z.matched,'rc8':z.matched|chain,'share_sensitivity':z.matched|chain|shares,'static_sensitivity':z.matched|chain|support,
            'all_reference_sensitivity':np.ones_like(z.matched,dtype=bool)}
     print('COVERAGE8',stats,flush=True)
     audit={};cases={};summary={}
     for name,mask in modes.items():
-        p=(replace(rc4,matched=mask),pair[1])
+        p=(replace(rc4,matched=mask,factor=ratio if name=='static_sensitivity' else rc4.factor),pair[1])
         cases[name]={};audit[name]={};summary[name]={}
         for start,k in [('2023','combined'),('2025','temporal_stress')]:
             m,g=setup(p,model,start,('brake',0))
@@ -100,7 +109,7 @@ def run(folder,dest,terms=None):
     if len(set(r['ins_code'] for r in rows))!=799 or [r['ins_code'] for r in rows]!=[r['ins_code'] for r in old['per_security']]:
         raise ValueError('Universe changed')
     states=dict(Counter(r['core_isolated']['status'] for r in rows))
-    result=dict(single_event_sensitivity=isolated,version='0.9.6-rc8',snapshot=snap,decision='ABSTAIN',promoted=False,
+    result=dict(static_sensitivity_events=supported,single_event_sensitivity=isolated,version='0.9.6-rc8',snapshot=snap,decision='ABSTAIN',promoted=False,
         events=stats,universe=states,stress=cases,normal=metrics(t),mc=mc,restarts=restarts)
     dest.mkdir(exist_ok=True,parents=True)
     for name,obj in [('summary',result),('audit',dict(result,events_detail=list(events.values()),per_security=rows,ledgers=audit))]:
