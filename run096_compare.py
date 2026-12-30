@@ -1,4 +1,4 @@
-"""RC11. Side-by-side controls with identical adjustments, dates, fees and order timing."""
+"""RC12. Side-by-side controls with identical adjustments, dates, fees and order timing."""
 from pathlib import Path
 from dataclasses import replace
 from collections import Counter
@@ -31,27 +31,40 @@ def restricted(model,revised,active):
         ranks if active[i] else model.order['industry'][i]
         for i,ranks in enumerate(revised.order['industry'])]})
 
+def gap_cost(factors,window,threshold,fade):
+    # Log-distance handles increases and decreases symmetrically. No centered windows.
+    last=np.full(factors.shape[1],-window,dtype=np.int32)
+    result=np.zeros_like(factors,dtype=np.float32)
+    for i,f in enumerate(factors):
+        hit=(f>1+threshold)|(f<1/(1+threshold))
+        last[hit]=i
+        age=i-last
+        result[i]=np.maximum(0.,1-age/window) if fade else age<window
+    return result
+
+def penalize(m,guard,cost,strength):
+    ranks=[]
+    for i,ids in enumerate(m.order['industry']):
+        if guard.ctx.stress[i] or guard.base.regime[i]<0:
+            ranks.append(ids)
+            continue
+        scores=np.arange(len(ids))+strength*cost[i,ids]
+        ranks.append(ids[np.argsort(scores,kind='stable')])
+    return replace(m,order={**m.order,'industry':ranks})
+
 def variants(model,guard,alt,x):
     limited=revise(model,alt,guard,4)
     previous=continuity(limited,120,5,guard)
     _,g=setup((previous,Capacity(guard,0)),model,'2023',('recovery',0))
-    result={'baseline':(model,guard),'rc9':(previous,g),'brake_only':(model,g),
-            'without_brake':(previous,guard),'ranking':(limited,guard)}
-    # Test the two independent entry signals with the same original sizing and exits.
-    risk_on=model.risk_on & (guard.base.regime>0)
-    gap=continuity(model,120,5,guard)
-    filtered=replace(limited,factor=np.where(np.abs(limited.factor-1)>.15,limited.factor,1.))
-    large=replace(continuity(filtered,120,5,guard),factor=limited.factor)
-    for label,m in [('gap',gap),('large_gap',large),('bull',restricted(model,previous,risk_on)),
-                    ('sideways',restricted(model,previous,~risk_on))]:
-        result[label]=(m,guard)
-        result[label+'_brake']=(m,g)
-    # Independent risk trims retaining 0.9.2 or bounded ordering without gap penalty.
-    for label,scale in controls(guard,x).items():
-        for key,m in [('base',model),('limited',limited)]:
-            lim=Capacity(guard,0)
-            lim.entry_trim=lambda i,j,a=scale:a[i,j]
-            result[key+'_'+label]=(m,lim)
+    result={'baseline':(model,guard),'rc9':(previous,g)}
+    # Fixed 2 x 3 x 2 design. Compare baseline and bounded rank with original exits.
+    for window in (60,120):
+        for threshold in (.02,.05,.10):
+            for fade in (False,True):
+                cost=gap_cost(model.factor,window,threshold,fade)
+                for name,origin in [('base',model),('rank',limited)]:
+                    k=f'{name}_{window}_{threshold}_{int(fade)}'
+                    result[k]=(penalize(origin,guard,cost,5),guard)
     if not all(m.order['renewal'] is model.order['renewal'] and m.factor is model.factor
                for m,_ in result.values()):raise ValueError('Exit or accounting change')
     return result
@@ -157,7 +170,7 @@ def run(folder,dest):
             details[name]['per_security']=rows
         summary[name]=data
         print('MODEL10 '+json.dumps([name,data,evidence[name]],allow_nan=False),flush=True)
-    report=dict(version='0.9.6-rc11',snapshot=snap,decision='ABSTAIN',promoted=False,
+    report=dict(version='0.9.6-rc12',snapshot=snap,decision='ABSTAIN',promoted=False,
         development_scores=scores,selected=selected,main=daily,criteria=checks,models=summary,alternative=evidence)
     dest.mkdir(exist_ok=True,parents=True)
     for name,obj in [('summary',report),('audit',dict(report,detail=details,development=development))]:

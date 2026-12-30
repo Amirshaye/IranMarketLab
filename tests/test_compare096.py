@@ -41,3 +41,14 @@ class CompareTests(unittest.TestCase):
         self.assertEqual(r.order['industry'],[[2,1],[1,2]])
         self.assertIs(r.order['renewal'],a.order['renewal'])
         with self.assertRaises(ValueError):restricted(a,b,[True])
+
+    def test_gap_expiry_and_direction(self):
+        from run096_compare import gap_cost
+        f=np.ones((7,3))
+        f[1]=[1.2,1/1.2,1.01]
+        out=gap_cost(f,4,.05,True)
+        np.testing.assert_array_equal(out[:,0],[0,1,.75,.5,.25,0,0])
+        np.testing.assert_array_equal(out[:,0],out[:,1])
+        self.assertFalse(out[:,2].any())
+        f[6]=2.
+        np.testing.assert_array_equal(gap_cost(f,4,.05,True)[:6],out[:6])
