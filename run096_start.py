@@ -1,4 +1,4 @@
-"""0.9.6 RC6. Compare actual cold starts on equal horizons. Never route orders."""
+"""0.9.6 RC7. Compare actual cold starts on equal horizons. Never route orders."""
 from collections import Counter
 from dataclasses import replace
 from pathlib import Path
@@ -39,6 +39,10 @@ def setup(pair,anchor,start,rule):
         lo=max(0,first-1)
         ranks[lo:lo+warm]=anchor.order['industry'][lo:lo+warm]
         m=replace(m,order={**m.order,'industry':ranks})
+    if ramp=='brake':
+        limit=Ramp(g,first,0)
+        limit.entry_drawdown=CORE['circuit']*2/3
+        return m,limit
     return m,Ramp(g,first,ramp)
 
 def windows(days,start,end,horizon,stride=20):
@@ -103,7 +107,12 @@ def episode(pair,anchor,rule,start):
         events=np.flatnonzero(np.abs(m.factor[entry+1:exit+1,j]-1)>1e-8)+entry+1
         worst.append([str(m.p.names[j]),str(m.p.days[entry]),str(m.p.days[exit]),round(float(amount)),why,
             [[str(m.p.days[i]),round(float(m.factor[i,j]),3),bool(m.matched[i,j])] for i in events]])
-    return t,dict(worst=worst,circuit_sales=sorted({r[0] for r in t['sales'] if r[-1]=='circuit'}),
+    dd=1-nav/np.maximum.accumulate(nav)
+    def first_hit(level):
+        idx=np.flatnonzero(dd[:-1]>=level)
+        return date(int(idx[0])) if len(idx) else None
+    return t,dict(first_warning_close=first_hit(CORE['circuit']*2/3),
+        first_stop_close=first_hit(CORE['circuit']),worst=worst,circuit_sales=sorted({r[0] for r in t['sales'] if r[-1]=='circuit'}),
         peak=date(high),trough=date(low),circuit=t['circuit_activations'],
         closed_first20=len(early),pnl_first20_closed=round(sum(float(x[3]) for x in early),2),
         closed_all=round(sum(float(x[3]) for x in t['ledger']),2),
@@ -152,7 +161,10 @@ def run(folder,dest,late=True):
     ac=scan(pair,model,auto,train)
     scores[auto]=score(ac,base_train)
     training[auto]=ac
-    groups={'baseline':((model,guard),(0,0)),'rc4':(pair,(0,0)),'rc5':(pair,rule),'rc6':(pair,auto)}
+    brake=('brake',0)
+    training[brake]=scan(pair,model,brake,train)
+    scores[brake]=score(training[brake],base_train)
+    groups={'baseline':((model,guard),(0,0)),'rc4':(pair,(0,0)),'rc5':(pair,rule),'rc6':(pair,auto),'rc7':(pair,brake)}
     summaries={};episodes={};details={};fixed={};carry={};deltas={};restart={}
     old4=json.loads((Path(__file__).parent/'examples/comparison-096.json').read_text(encoding='utf-8'))
     for key,(p,opt) in groups.items():
@@ -179,25 +191,25 @@ def run(folder,dest,late=True):
             details[key][h]=rows
             restart[key][h]=aggregate(rows)
             restart[key][h]['paired']=compare(rows,details['baseline'][h])
-        if key=='rc6':paired=differences(ref_trace,trace)
+        if key=='rc7':paired=differences(ref_trace,trace)
     print('COLD_START',json.dumps(restart),flush=True)
-    m,g=setup(pair,model,'2023',auto)
+    m,g=setup(pair,model,'2023',brake)
     rows=screening(m)
     per_security(m,rows,'industry',240,core=True,overlay=g)
     if len(set(r['ins_code'] for r in rows))!=799 or [r['ins_code'] for r in rows]!=[r['ins_code'] for r in old['per_security']]:
         raise ValueError('Universe mismatch')
     statuses=dict(Counter(r['core_isolated']['status'] for r in rows))
-    gates=improved(baseline,summaries['rc6'])
-    gates.update(positive_training=scores[auto]>0,paired_positive=paired['paired']['interval95_bp'][0]>0,
+    gates=improved(baseline,summaries['rc7'])
+    gates.update(positive_training=scores[brake]>0,paired_positive=paired['paired']['interval95_bp'][0]>0,
         mc_loss=v['mc']['loss_share']<=baseline['mc']['loss_share'],
-        fixed_loss=fixed['rc6']['loss_share']<=fixed['baseline']['loss_share'],
+        fixed_loss=fixed['rc7']['loss_share']<=fixed['baseline']['loss_share'],
         book_realized_positive=v['book']['realized_including_partial_irr']>0,independent_forward=False)
     for h in (120,240):
         for k in ('normal','stress'):
-            a,b=restart['baseline'][h][k],restart['rc6'][h][k]
+            a,b=restart['baseline'][h][k],restart['rc7'][h][k]
             gates[f'{k}_{h}']=b['median']>a['median'] and b['p10']>=a['p10'] and b['worst_dd']>=a['worst_dd']
-    summary=dict(version='0.9.6-rc6',decision='ABSTAIN',promoted=False,snapshot=snap,
-        auto_start={d:fragile(guard,int(np.searchsorted(z.p.days,d))) for d in ['2023','2025']+[w['start'] for w in details['rc6'][120]]},rule=rule,training_scores={str(k):v for k,v in scores.items()},checks=gates,
+    summary=dict(version='0.9.6-rc7',decision='ABSTAIN',promoted=False,snapshot=snap,
+        auto_start={d:fragile(guard,int(np.searchsorted(z.p.days,d))) for d in ['2023','2025']+[w['start'] for w in details['rc7'][120]]},rule=rule,training_scores={str(k):v for k,v in scores.items()},checks=gates,
         models=summaries,coverage=statuses,paired=paired['paired'],carry=carry,episodes=episodes,
         fixed=fixed,restarts=restart,delta=deltas)
     dest.mkdir(exist_ok=True,parents=True)

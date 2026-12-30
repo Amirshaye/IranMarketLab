@@ -237,6 +237,12 @@ def plan(z,i,rule,positions,nav,cash,risk,paused,policy=None,overlay=None):
     return choices
 
 
+def entry_pause(overlay,nav,peak):
+    """Optional entry-only brake measured at the previous close."""
+    threshold=getattr(overlay,'entry_drawdown',None)
+    return threshold is not None and nav<=peak*(1-threshold)
+
+
 def simulate(z,rule,hold,start,end,cost=BASE_COST,strict=False,*,risk=True,
              basis='reference',trace=False,lag=0,terminal_haircut=0.,core=False,capital=None,books=None,overlay=None):
     """Opening proxy. Fills depend on the observed day only as an ex-post feasibility veto."""
@@ -346,7 +352,8 @@ def simulate(z,rule,hold,start,end,cost=BASE_COST,strict=False,*,risk=True,
                     if pos.scale_left>0:
                         scale_requests+=1
                         pos.stage+=1
-        choices = plan(z,prior,rule,positions,nav,cash,risk,circuit,policy,overlay)
+        paused = circuit or (risk and entry_pause(overlay,nav,peak))
+        choices = plan(z,prior,rule,positions,nav,cash,risk,paused,policy,overlay)
         if lag:
             old, pending = pending, choices
             # Delayed requests expire if no longer in the prior close's plan.

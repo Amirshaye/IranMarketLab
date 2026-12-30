@@ -51,3 +51,12 @@ class ColdStartTests(unittest.TestCase):
         g.ctx.market[29]=-.035
         self.assertTrue(fragile(g,30))
         self.assertTrue(fragile(g,10))
+
+    def test_entry_brake(self):
+        from universe_research import entry_pause
+        self.assertFalse(entry_pause(None,80,100))
+        g=SimpleNamespace(entry_drawdown=.08)
+        self.assertTrue(entry_pause(g,92,100))
+        self.assertFalse(entry_pause(g,93,100))
+        self.assertTrue(entry_pause(g,90,100))
+        self.assertFalse(entry_pause(g,90,90))
