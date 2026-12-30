@@ -2,7 +2,9 @@
 name: iran-market-research
 description: Evidence-based Iranian equity research, بورس ایران و فرابورس, کدال, تابلوخوانی, market screening, portfolio risk and historical evaluation using authorized market data and local models.
 ---
-# IranMarketLab v0.9.2
+# IranMarketLab v0.9.2 with 0.9.6 RC15 research notes
+
+For the experimental branch, read references/RC15-fa.md alongside the mandatory 0.9.2 evidence. Identify which version and comparison each number comes from. The RC15 comparison is exploratory and has no current per-symbol signal. Never present it as a stable release or as execution approval. Distinguish software tests from validation gates, and closed_pnl_irr from realized_including_partial_irr. When the decision is ABSTAIN, explain the failed checks, date and coverage in plain language. Provide available research evidence and limitations without inventing current prices or an actionable ranking.
 
 Use this skill for Iranian equity research, not live order execution. The host model itself undertakes eight specialist roles sequentially or with its native delegation when actually supported. No AI API key, external LLM endpoint or broker credential is required. Paths below are relative to this SKILL.md; Python core and portable inference use the standard library. NumPy is needed for the market-wide replay and retraining, and the dependencies in references/requirements-080.txt for full local refits. Read `references/INPUTS.md` and `references/PROVENANCE.md` for source contracts, date semantics and limitations. Do not collect credentials, portfolio balances or account IDs from brokerage sites; use only authorized public market data and explicitly supplied portfolio weights.
 
