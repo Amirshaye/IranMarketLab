@@ -1,0 +1,146 @@
+{
+  "registered_plan_reproduced": true,
+  "original_file_supplied": false,
+  "verified_fills": 0,
+  "annual_paired_bp": {
+    "2023": {
+      "days": 238,
+      "mean_bp": -0.3218383645534426
+    },
+    "2024": {
+      "days": 239,
+      "mean_bp": 0.6463262593313849
+    },
+    "2025": {
+      "days": 232,
+      "mean_bp": -0.4317320822173965
+    },
+    "2026": {
+      "days": 188,
+      "mean_bp": 0.8334769630581779
+    }
+  },
+  "research_only": true,
+  "capacity": {
+    "metrics": {
+      "base": {
+        "return": 1.1733269438318783,
+        "drawdown": -0.06332271118574095,
+        "completed": 173,
+        "open_positions": 17,
+        "win_rate": 0.48554913294797686,
+        "realized_including_partial_irr": 2263241182.19,
+        "unrealized_irr": 3603393536.97
+      },
+      "combined": {
+        "return": 0.47701448533242696,
+        "drawdown": -0.15765511760563145,
+        "completed": 174,
+        "open_positions": 11,
+        "win_rate": 0.40804597701149425,
+        "realized_including_partial_irr": 1168569032.17,
+        "unrealized_irr": 1216503394.49
+      },
+      "temporal": {
+        "return": 0.7909615723244965,
+        "drawdown": -0.04989756357938535,
+        "completed": 71,
+        "open_positions": 16,
+        "win_rate": 0.4647887323943662,
+        "realized_including_partial_irr": 844274185.93,
+        "unrealized_irr": 3110533675.69
+      },
+      "temporal_stress": {
+        "return": 0.35429778778569365,
+        "drawdown": -0.08223312610890521,
+        "completed": 86,
+        "open_positions": 12,
+        "win_rate": 0.37209302325581395,
+        "realized_including_partial_irr": 541568061.75,
+        "unrealized_irr": 1229920877.18
+      },
+      "book": {
+        "return": -0.001055044679999284,
+        "drawdown": -0.004124124868845724,
+        "completed": 2,
+        "open_positions": 3,
+        "win_rate": 0,
+        "realized_including_partial_irr": -20401085.25,
+        "unrealized_irr": 15125861.85
+      },
+      "mc": {
+        "paths": 100000,
+        "horizon": 240,
+        "block": 20,
+        "seed": 909,
+        "return_p05_p50_p95": [
+          0.04275747147671463,
+          0.2202578639737628,
+          0.48953385734513394
+        ],
+        "drawdown_p05_p50_p95": [
+          -0.06253503739729017,
+          -0.033346240665110494,
+          -0.016019855357336087
+        ],
+        "loss_share": 0.01478,
+        "dd_beyond_10_share": 0.00151
+      }
+    },
+    "closed_book_irr": -21342536.48,
+    "book_exits": {
+      "loss": 2
+    },
+    "book_by_reason_irr": {
+      "loss": -21342536.48
+    },
+    "book_period": [
+      "2026-10-03",
+      "2026-12-30"
+    ],
+    "strict_entries": 0,
+    "mc_stress": {
+      "2023": {
+        "paths": 100000,
+        "loss_share": 0.33001,
+        "dd_beyond_10_share": 0.31294,
+        "terminal_return": -0.07081389963141904
+      },
+      "2025": {
+        "paths": 100000,
+        "loss_share": 0.11573,
+        "dd_beyond_10_share": 0.27419,
+        "terminal_return": -0.07553208028067604
+      }
+    },
+    "sessions": 897,
+    "paired": {
+      "block_sessions": 20,
+      "replicates": 10000,
+      "mean_daily_excess_bp": -0.01496430237116511,
+      "interval95_bp": [
+        -0.6419288359070927,
+        0.610498821713437
+      ]
+    },
+    "checks": {
+      "holdout_gain": true,
+      "holdout_risk": true,
+      "stress_gain": true,
+      "stress_risk": true,
+      "paired_positive": false,
+      "book_positive": false,
+      "independent_forward": false,
+      "original_action_complete": false
+    },
+    "coverage": {
+      "filled_proxy": 691,
+      "no_entry": 88,
+      "blocked_or_small": 8,
+      "never_eligible": 12
+    }
+  },
+  "tests": 235,
+  "run": 52765070782,
+  "commit": "ec3bd8a69b38522013fb774aeb71ec39921b00f1"
+}
