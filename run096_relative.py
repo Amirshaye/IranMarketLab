@@ -1,14 +1,15 @@
 """RC19, development-only selection and locked assessment against all prior controls."""
 from pathlib import Path
 from types import SimpleNamespace
-import json,os,sys
+import json,sys
 from run096_validation import (ROOT,LOCK,PRIOR,DAY,LATE_TIME,LATE_REVISION,CORE,load_report,collect,
     extension,choose,route,independent,variants,validate_lock,audit_prefix,reconcile,full,
     require,cohort,save)
 from run096_reserve import PRIMARY,restrict,stress_info,original_index
 from run096_ticket import LOCK18,ceilings,with_ceiling,compare
 from learning096 import walk,alternatives,score,select
-from prospective096 import independent as reviewed_forward,freeze
+from prospective096 import independent as reviewed_forward,initial
+from capacity096 import read_intent
 
 def validate(parent,pair):
     model,g=pair
@@ -61,10 +62,15 @@ def run(folder,dest):
     winner=trials[choice]
     print('SELECTION19',choice,{k:v['score'] for k,v in development.items()},incumbent['score'],flush=True)
     lock=LOCK18+'_relative_20_60_'+choice
-    revision=os.environ.get('GITHUB_SHA','')
-    intent=dict(status='no_immutable_build_reference',verified_fills=0)
-    if len(revision)==40 and all(c in '0123456789abcdef' for c in revision):
-        intent=freeze(dest,snap,(model,guard),winner,lock=lock,commit=revision)
+    source=json.loads((ROOT/'docs/validation-096-rc19.json').read_text(encoding='utf-8'))
+    require(source['snapshot']==snap and source['candidate_lock']==lock and source['primary']==choice,
+            'Unexpected session or model')
+    revision=source['commit']
+    intent=source['prospective']
+    payload=dict(mode='RESEARCH_ONLY_NO_TRADE',lock=lock,commit=revision,captured=intent['captured'],
+                 snapshot=snap,initial_cash_irr=CORE['capital_irr'],baseline=initial((model,guard)),
+                 candidate=initial(winner))
+    read_intent(json.dumps(payload,sort_keys=True,allow_nan=False).encode(),source)
     baseline,at,_=full((model,guard),depth,day)
     baseline['stress_info']=stress_info((model,guard),day)
     old_report=json.loads((ROOT/'docs/validation-096-rc18.json').read_text(encoding='utf-8'))
@@ -73,6 +79,10 @@ def run(folder,dest):
         report=compare(name,pair,z,depth,day,baseline,at,actions)
         reports[name]=report
         if name in ('rc17','rc18'):sources[name]=report==old_report[name]
+    require(reports==source['experiments'] and baseline==source['baseline'] and folds==source['folds'],
+            'Historical model, ledger or fold changed')
+    require(actions==source['original_actions'],'Document evidence changed')
+    require({k:v['score'] for k,v in development.items()}==source['development'],'Development score changed')
     audit=reviewed_forward(folder/'forward19',snap['as_of'],expected_lock=lock,expected_commit=revision)
     reports[choice]['checks']['independent_forward']=audit['accepted']
     rows,coverage=cohort(winner,old,details,screen)

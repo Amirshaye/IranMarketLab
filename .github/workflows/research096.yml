@@ -8,6 +8,10 @@ permissions:
   actions: read
 jobs:
   replay:
+    strategy:
+      fail-fast: false
+      matrix:
+        study: [rc19, rc19b, rc19c]
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
@@ -32,12 +36,19 @@ jobs:
           curl -fL --retry 2 https://raw.githubusercontent.com/naser0931/codal-dashboard/763c14f74dfb26d6b420a9d20788adb76c1ae37e/database/codal_core_v2.db -o inputs/core.db
           curl -fL --retry 2 https://raw.githubusercontent.com/sepehr071/codal-mcp/ace3e81db645b3ca003cfa4aa7838d579e6ec065/tests/fixtures/decision_1612323.html -o inputs/statements/1612323/1612323.html
           curl -fL --retry 2 https://raw.githubusercontent.com/sepehr071/codal-mcp/ace3e81db645b3ca003cfa4aa7838d579e6ec065/tests/fixtures/decision_1612323_sheet0.html -o inputs/statements/1612323/1612323_sheet0.html
-          pin=$(python -c "import json; print(json.load(open('rc19b-pin.json'))[0])")
+          pin=$(python -c "import json; print(json.load(open('${{ matrix.study }}-pin.json'))[0])")
           [[ "$pin" =~ ^[0-9a-f]{40}$ ]]
           curl -fL --retry 2 "https://codeload.github.com/alitamizi/tse-data/zip/$pin" -o inputs/day30.zip
-      - run: python run096_liquidity.py inputs results
+      - name: Replay locked policies
+        run: |
+          case "${{ matrix.study }}" in
+            rc19) python run096_relative.py inputs results ;;
+            rc19b) python run096_liquidity.py inputs results ;;
+            rc19c) python run096_liquidity.py inputs results --depth-study ;;
+            *) exit 1 ;;
+          esac
       - uses: actions/upload-artifact@v4
         with:
-          name: research-096-rc19b
+          name: research-096-${{ matrix.study }}
           path: results/
           if-no-files-found: error

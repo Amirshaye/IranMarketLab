@@ -1,7 +1,7 @@
 """RC19b. Post hoc liquidity hypothesis and sensitivity to the starting date."""
 from pathlib import Path
 from types import SimpleNamespace
-import json,os,sys
+import json,sys
 import numpy as np
 from dataclasses import replace
 from selection080 import evaluate
@@ -11,7 +11,8 @@ from run096_validation import (ROOT,LOCK,PRIOR,DAY,LATE_TIME,LATE_REVISION,CORE,
 from run096_reserve import PRIMARY,restrict,stress_info,original_index
 from run096_ticket import LOCK18,ceilings,with_ceiling,compare
 from learning096 import walk,alternatives
-from prospective096 import independent as reviewed_forward,freeze
+from prospective096 import independent as reviewed_forward,initial
+from capacity096 import read_intent
 
 def validate(parent,pair):
     model,g=pair
@@ -45,14 +46,15 @@ def shifted(pair,z,depth,day):
                          gain=t['return'],drawdown=t['drawdown']))
     return rows
 
-def run(folder,dest):
+def run(folder,dest,*,fresh=False):
+    pinfile='rc19c-pin.json' if fresh else 'rc19b-pin.json'
     old=load_report(ROOT/'examples/market-report-v0.9.2.json')
     rc=json.loads((ROOT/'examples/comparison-096-rc15.json').read_text(encoding='utf-8'))
     require(LOCK==rc['retrospective_candidate'],'Selection changed')
     args=SimpleNamespace(sqlite=folder/'tse.sqlite',prior=folder/'prior.zip',morning=folder/'morning.zip',
         latest=folder/'latest.zip',monthly=folder/'core.db',filings=folder/'statements',workers=3,
         revision=LATE_REVISION,as_of=LATE_TIME,previous_day='2026-12-28',
-        extra=folder/'day30.zip',pin=json.loads((ROOT/'rc19b-pin.json').read_text()))
+        extra=folder/'day30.zip',pin=json.loads((ROOT/pinfile).read_text()))
     state={}
     z,_,_,previous,lim,x,pred,_,_,depth,details,screen,*_=collect(args,extend=extension(args,state))
     day=str(z.p.days[-1])
@@ -84,12 +86,22 @@ def run(folder,dest):
     winner,mask=constrained(rc18,trials['tail'],limits)
     validate_lock(model,guard,winner,old)
     validate(rc18,winner)
+    if fresh:
+        from depth096 import extra
+        save(dest/'actions.json',list(events.values()))
+        return extra(z,model,guard,old,rc18,winner,limits,depth,day,details,screen,actions,
+                     snap,state,folds,prefix,dest,mask)
     choice='liquidity_tail'
     lock=LOCK18+'_relative_20_60_'+choice
-    revision=os.environ.get('GITHUB_SHA','')
-    intent=dict(status='no_immutable_build_reference',verified_fills=0)
-    if len(revision)==40 and all(c in '0123456789abcdef' for c in revision):
-        intent=freeze(dest,snap,(model,guard),winner,lock=lock,commit=revision)
+    source=json.loads((ROOT/'docs/validation-096-rc19b.json').read_text(encoding='utf-8'))
+    require(source['snapshot']==snap and source['candidate_lock']==lock and source['primary']==choice,
+            'Unexpected session or model')
+    revision=source['commit']
+    intent=source['prospective']
+    payload=dict(mode='RESEARCH_ONLY_NO_TRADE',lock=lock,commit=revision,captured=intent['captured'],
+                 snapshot=snap,initial_cash_irr=CORE['capital_irr'],baseline=initial((model,guard)),
+                 candidate=initial(winner))
+    read_intent(json.dumps(payload,sort_keys=True,allow_nan=False).encode(),source)
     baseline,at,_=full((model,guard),depth,day)
     baseline['stress_info']=stress_info((model,guard),day)
     old_report=json.loads((ROOT/'docs/validation-096-rc19.json').read_text(encoding='utf-8'))
@@ -102,6 +114,10 @@ def run(folder,dest):
             starts[name]=shifted(pair,z,depth,day)
             require(starts[name][0]['pnl']==report['closed_book_irr'],'Cold start mismatch')
             print('STARTS19 '+json.dumps([name,starts[name]],allow_nan=False),flush=True)
+    require(reports==source['experiments'] and baseline==source['baseline'] and folds==source['folds'],
+            'Historical model, ledger or fold changed')
+    require(actions==source['original_actions'],'Document evidence changed')
+    require(starts==source['starts'],'Different starting-date outcomes')
     audit=reviewed_forward(folder/'forward19b',snap['as_of'],expected_lock=lock,expected_commit=revision)
     reports[choice]['checks']['independent_forward']=audit['accepted']
     rows,coverage=cohort(winner,old,details,screen)
@@ -117,4 +133,11 @@ def run(folder,dest):
         missing_with_links=sum(bool(row['candidates']) for row in missing))
     save(dest/'rc19b.json',dict(summary,experiments=reports,starts=starts))
     print('REPORT19 '+json.dumps(summary,allow_nan=False),flush=True)
-if __name__=='__main__':run(Path(sys.argv[1]),Path(sys.argv[2]))
+if __name__=='__main__':
+    import argparse
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('inputs',type=Path)
+    p.add_argument('results',type=Path)
+    p.add_argument('--depth-study',action='store_true')
+    args=p.parse_args()
+    run(args.inputs,args.results,fresh=args.depth_study)
